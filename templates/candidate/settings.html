@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Account Settings | IntelliRecruit AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/candidate_premium.css' %}">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="row g-0 h-100">
+    <div class="col-md-3 d-none d-md-block h-100">
+        {% include "components/sidebar_candidate.html" %}
+    </div>
+
+    <div class="col-md-9 p-lg-5 p-4">
+        <header class="page-header fade-in-up mb-5">
+            <h2 class="fw-800 text-dark">Account Settings</h2>
+            <p class="text-muted small">View your account details and use available account actions.</p>
+        </header>
+
+        <div class="fade-in-up" style="animation-delay: 0.1s;">
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="glass-card stat-widget mb-4" style="background: white;">
+                        <h5 class="fw-800 text-dark mb-4 d-flex align-items-center"><i class="fas fa-user-shield me-3 text-primary"></i> Account Information</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="p-3 rounded-4 bg-light">
+                                    <div class="extra-small text-muted fw-800 text-uppercase mb-2">Username</div>
+                                    <div class="small fw-bold text-dark">{{ user.username }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 rounded-4 bg-light">
+                                    <div class="extra-small text-muted fw-800 text-uppercase mb-2">Email</div>
+                                    <div class="small fw-bold text-dark">{{ user.email }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 rounded-4 bg-light">
+                                    <div class="extra-small text-muted fw-800 text-uppercase mb-2">Candidate ID</div>
+                                    <div class="small fw-bold text-dark">{{ candidate_sidebar_profile.candidate_uid|default:"Not generated" }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 rounded-4 bg-light">
+                                    <div class="extra-small text-muted fw-800 text-uppercase mb-2">Joined On</div>
+                                    <div class="small fw-bold text-dark">{{ candidate_joined_on|date:"M d, Y" }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card stat-widget" style="background: white;">
+                        <h5 class="fw-800 text-dark mb-4 d-flex align-items-center"><i class="fas fa-chart-line me-3 text-primary"></i> Profile Status</h5>
+                        <div class="d-grid gap-3">
+                            <div class="d-flex align-items-center justify-content-between p-3 rounded-4 border border-light">
+                                <div class="pe-3">
+                                    <div class="fw-800 text-dark mb-0 small">Profile completion</div>
+                                    <div class="text-muted extra-small">Based on the fields currently filled in your profile.</div>
+                                </div>
+                                <div class="fw-800 text-primary">{{ profile_completion }}%</div>
+                            </div>
+
+                            <div class="d-flex align-items-center justify-content-between p-3 rounded-4 border border-light">
+                                <div class="pe-3">
+                                    <div class="fw-800 text-dark mb-0 small">Resume</div>
+                                    <div class="text-muted extra-small">
+                                        {% if profile_resume_uploaded %}{{ profile_resume_name }}{% else %}No resume uploaded{% endif %}
+                                    </div>
+                                </div>
+                                <div class="fw-800 {% if profile_resume_uploaded %}text-success{% else %}text-muted{% endif %}">
+                                    {% if profile_resume_uploaded %}Uploaded{% else %}Missing{% endif %}
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-center justify-content-between p-3 rounded-4 border border-light">
+                                <div class="pe-3">
+                                    <div class="fw-800 text-dark mb-0 small">Profile photo</div>
+                                    <div class="text-muted extra-small">Visible photo used on candidate pages.</div>
+                                </div>
+                                <div class="fw-800 {% if profile_photo_ready %}text-success{% else %}text-muted{% endif %}">
+                                    {% if profile_photo_ready %}Available{% else %}Not available{% endif %}
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-center justify-content-between p-3 rounded-4 border border-light">
+                                <div class="pe-3">
+                                    <div class="fw-800 text-dark mb-0 small">Applications</div>
+                                    <div class="text-muted extra-small">Total jobs applied from this account.</div>
+                                </div>
+                                <div class="fw-800 text-primary">{{ total_applications }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="glass-card p-4" style="background: white;">
+                        <h6 class="fw-800 text-dark mb-3">Available Actions</h6>
+                        <div class="d-grid gap-3">
+                            <a href="/candidate/profile/" class="btn btn-outline-primary rounded-pill fw-bold">Edit Profile</a>
+                            <a href="/password-reset/" class="btn btn-outline-secondary rounded-pill fw-bold">Reset Password</a>
+                            <a href="/candidate/notifications/" class="btn btn-outline-secondary rounded-pill fw-bold">View Notifications</a>
+                            <a href="/logout/" class="btn btn-outline-danger rounded-pill fw-bold">Log Out</a>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-4 mt-4 text-white" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);">
+                        <h5 class="fw-800">Account Notes</h5>
+                        <p class="extra-small opacity-75 mb-0">Only supported account actions are shown here. Password changes use the reset flow, and profile details are updated from the profile page.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

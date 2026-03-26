@@ -1,0 +1,449 @@
+{% extends "base.html" %}
+
+{% block title %}Post Job | IntelliRecruit AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/recruiter_premium.css">
+<style>
+    .form-section-title {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--recruit-primary);
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+    }
+    .form-section-title::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--recruit-border);
+        margin-left: 1rem;
+    }
+    .skill-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        min-height: 48px;
+        padding: 0.75rem;
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 1px dashed #cbd5e1;
+        margin-bottom: 0.75rem;
+    }
+    .skill-tag {
+        background: var(--recruit-primary);
+        color: white;
+        padding: 0.4rem 0.9rem;
+        border-radius: 9999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);
+    }
+    .skill-tag .remove-skill {
+        cursor: pointer;
+        font-size: 1.2rem;
+        line-height: 1;
+        opacity: 0.8;
+    }
+    .skill-tag .remove-skill:hover { opacity: 1; }
+    .skill-list:empty::before {
+        content: 'Add skills below...';
+        color: var(--recruit-text-muted);
+        font-size: 0.85rem;
+        font-style: italic;
+    }
+    .premium-input {
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--recruit-border);
+        font-size: 0.9375rem;
+        transition: all 0.2s ease;
+    }
+    .premium-input:focus {
+        border-color: var(--recruit-primary);
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+    .company-images-preview {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0.75rem;
+    }
+    .company-image-preview {
+        width: 100%;
+        height: 140px;
+        border-radius: 18px;
+        border: 1px dashed #cbd5e1;
+        background: #f8fafc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        color: var(--recruit-text-muted);
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-align: center;
+        padding: 0.75rem;
+    }
+    .company-image-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-0">
+    <div class="col-md-3 d-none d-md-block">
+        {% include "components/sidebar_recruiter.html" %}
+    </div>
+    <div class="col-md-9 p-4">
+        <div style="max-width: 900px;" class="mx-auto fade-in-up">
+            <div class="d-flex align-items-center mb-4">
+                <a href="/recruiter/manage-jobs/" class="btn btn-light rounded-circle me-3" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-chevron-left text-muted"></i>
+                </a>
+                <h3 id="job-form-title" class="fw-bold mb-0">Create Job Posting</h3>
+            </div>
+
+            <div class="glass-card p-5 mb-5">
+                <form id="post-job-form">
+                    <!-- Section: Basic Info -->
+                    <div class="form-section-title">Basic Information</div>
+                    <div class="row g-4 mb-5">
+                        <div class="col-md-7">
+                            <label class="form-label small fw-bold">Job Title</label>
+                            <input type="text" id="title" class="form-control premium-input" placeholder="e.g. Senior Frontend Engineer" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small fw-bold">Company Name</label>
+                            <input type="text" id="company_name" class="form-control premium-input" placeholder="Organization name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Location</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0 rounded-start-pill ps-3"><i class="fas fa-map-marker-alt text-muted small"></i></span>
+                                <input type="text" id="location" class="form-control premium-input border-start-0 rounded-end-pill" placeholder="Kochi / Remote" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Employment Type</label>
+                            <select id="employment_type" class="form-select premium-input rounded-pill" required>
+                                <option value="">Select type</option>
+                                <option value="Full-time">Full-time</option>
+                                <option value="Part-time">Part-time</option>
+                                <option value="Contract">Contract</option>
+                                <option value="Internship">Internship</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Section: Requirements -->
+                    <div class="form-section-title">Requirements</div>
+                    <div class="row g-4 mb-5">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Required Experience</label>
+                            <div class="input-group">
+                                <input type="number" id="experience" class="form-control premium-input rounded-start-pill" min="0" value="0" required>
+                                <span class="input-group-text bg-transparent rounded-end-pill px-3 fw-bold small">Years</span>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label small fw-bold">Education Qualification</label>
+                            <input type="text" id="education" class="form-control premium-input" placeholder="e.g. B.Tech, MCA, MSc CS" required>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mb-2">Required Skills</label>
+                            <div id="required-skills-list" class="skill-list"></div>
+                            <div class="input-group shadow-sm rounded-pill overflow-hidden">
+                                <input type="text" id="required_skills_input" class="form-control border-0 ps-3" style="background: #f1f5f9; font-size: 0.875rem;" placeholder="Add a skill...">
+                                <button type="button" class="btn btn-primary px-3" onclick="addSkill('required')"><i class="fas fa-plus"></i></button>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mb-2">Preferred Skills</label>
+                            <div id="preferred-skills-list" class="skill-list"></div>
+                            <div class="input-group shadow-sm rounded-pill overflow-hidden">
+                                <input type="text" id="preferred_skills_input" class="form-control border-0 ps-3" style="background: #f1f5f9; font-size: 0.875rem;" placeholder="Add a bonus skill...">
+                                <button type="button" class="btn btn-primary px-3" onclick="addSkill('preferred')"><i class="fas fa-plus"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Details -->
+                    <div class="form-section-title">Job Details</div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold">Job Description</label>
+                        <textarea id="description" class="form-control premium-input" rows="4" placeholder="Describe the role, team, and expected work." required></textarea>
+                    </div>
+
+                    <div class="mb-5">
+                        <label class="form-label small fw-bold">Key Responsibilities</label>
+                        <textarea id="key_responsibilities" class="form-control premium-input" rows="4" placeholder="List the main responsibilities for this role." required></textarea>
+                    </div>
+
+                    <div class="form-section-title">Company Information</div>
+                    <div class="row g-4 mb-5">
+                        <div class="col-lg-7">
+                            <label class="form-label small fw-bold">About the Company</label>
+                            <textarea id="about_company" class="form-control premium-input" rows="5" placeholder="Describe the company, culture, products, and business focus."></textarea>
+                            <div class="small text-muted mt-2">Add a short company overview candidates can read before applying.</div>
+                        </div>
+                        <div class="col-lg-5">
+                            <label class="form-label small fw-bold">Company Images</label>
+                            <div id="company-images-preview" class="company-images-preview mb-3">
+                                <div class="company-image-preview">No company images selected</div>
+                            </div>
+                            <input type="file" id="company_images" class="form-control premium-input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple>
+                            <div class="small text-muted mt-2">Upload 3 to 6 JPG, PNG, or WEBP company images. Candidates will see them under the About the Company section.</div>
+                        </div>
+                    </div>
+
+                    <div class="row g-4 mb-5">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Salary Range</label>
+                            <input type="text" id="salary_range" class="form-control premium-input" placeholder="e.g. 12 LPA - 18 LPA" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Application Deadline</label>
+                            <input type="date" id="application_deadline" class="form-control premium-input" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Benefits</label>
+                            <textarea id="benefits" class="form-control premium-input" rows="2" placeholder="Remote options, Insurance, PF, Equity, etc."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 pt-4 border-top">
+                        <button type="submit" id="job-submit-btn" class="btn btn-premium px-5 rounded-pill shadow">Post Job</button>
+                        <a href="/recruiter/dashboard/" id="job-cancel-link" class="btn btn-light px-5 rounded-pill">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const deadlineInput = document.getElementById('application_deadline');
+    const jobForm = document.getElementById('post-job-form');
+    const jobFormTitle = document.getElementById('job-form-title');
+    const submitButton = document.getElementById('job-submit-btn');
+    const cancelLink = document.getElementById('job-cancel-link');
+    const queryParams = new URLSearchParams(window.location.search);
+    const editJobIdRaw = queryParams.get('job');
+    const editJobId = editJobIdRaw && /^\d+$/.test(editJobIdRaw) ? editJobIdRaw : null;
+    const todayString = new Date().toISOString().split('T')[0];
+    const companyImagesInput = document.getElementById('company_images');
+    const companyImagesPreview = document.getElementById('company-images-preview');
+
+    let requiredSkills = [];
+    let preferredSkills = [];
+    let existingCompanyImageUrls = [];
+
+    if (deadlineInput) deadlineInput.min = todayString;
+
+    function listFromInput(value) {
+        return (value || '').split(',').map(item => item.trim()).filter(Boolean);
+    }
+
+    function inputFromList(values) {
+        return Array.isArray(values) ? values.join(', ') : '';
+    }
+
+    function renderSkills(type) {
+        const list = type === 'required' ? requiredSkills : preferredSkills;
+        const container = document.getElementById(`${type}-skills-list`);
+        container.innerHTML = '';
+        list.forEach((skill, index) => {
+            const tag = document.createElement('div');
+            tag.className = 'skill-tag scale-in-up';
+            tag.innerHTML = `<span>${skill}</span><span class="remove-skill" onclick="removeSkill('${type}', ${index})">&times;</span>`;
+            container.appendChild(tag);
+        });
+    }
+
+    function addSkill(type) {
+        const input = document.getElementById(`${type}_skills_input`);
+        const value = input.value.trim();
+        if (value) {
+            const list = type === 'required' ? requiredSkills : preferredSkills;
+            if (!list.includes(value)) {
+                list.push(value);
+                renderSkills(type);
+            }
+            input.value = '';
+        }
+    }
+
+    function removeSkill(type, index) {
+        (type === 'required' ? requiredSkills : preferredSkills).splice(index, 1);
+        renderSkills(type);
+    }
+
+    document.getElementById('required_skills_input').addEventListener('keypress', (e) => { if (e.key === 'Enter') { e.preventDefault(); addSkill('required'); } });
+    document.getElementById('preferred_skills_input').addEventListener('keypress', (e) => { if (e.key === 'Enter') { e.preventDefault(); addSkill('preferred'); } });
+
+    function setCompanyImagesPreview(imageUrls) {
+        companyImagesPreview.innerHTML = '';
+        if (!imageUrls || !imageUrls.length) {
+            companyImagesPreview.innerHTML = '<div class="company-image-preview">No company images selected</div>';
+            return;
+        }
+
+        imageUrls.forEach((imageUrl, index) => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'company-image-preview';
+            wrapper.innerHTML = `<img src="${imageUrl}" alt="Company image ${index + 1}">`;
+            companyImagesPreview.appendChild(wrapper);
+        });
+    }
+
+    function validateCompanyImages() {
+        const files = Array.from(companyImagesInput.files || []);
+        if (!files.length) {
+            if (!editJobId && !existingCompanyImageUrls.length) {
+                return 'Upload at least 3 company images.';
+            }
+            return '';
+        }
+        if (files.length < 3) return 'Upload at least 3 company images.';
+        if (files.length > 6) return 'Upload up to 6 company images only.';
+
+        const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+        for (const file of files) {
+            const lowerName = (file.name || '').toLowerCase();
+            const hasValidExtension = ['.jpg', '.jpeg', '.png', '.webp'].some((ext) => lowerName.endsWith(ext));
+            if ((!file.type || !allowedTypes.has(file.type)) && !hasValidExtension) {
+                return 'Each company image must be a JPG, PNG, or WEBP image.';
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                return 'Each company image must be smaller than 5MB.';
+            }
+        }
+        return '';
+    }
+
+    async function loadJobForEdit() {
+        if (!editJobId) return;
+        try {
+            const job = await apiRequest(`/jobs/posts/${editJobId}/`);
+            jobFormTitle.textContent = 'Edit Job Posting';
+            submitButton.textContent = 'Save Changes';
+            cancelLink.href = '/recruiter/manage-jobs/';
+            document.getElementById('title').value = job.title || '';
+            document.getElementById('company_name').value = job.company_name || '';
+            document.getElementById('location').value = job.location || '';
+            document.getElementById('employment_type').value = job.employment_type || '';
+            document.getElementById('experience').value = job.min_experience ?? 0;
+            document.getElementById('education').value = inputFromList(job.required_education);
+            document.getElementById('description').value = job.description || '';
+            document.getElementById('key_responsibilities').value = job.key_responsibilities || '';
+            document.getElementById('about_company').value = job.about_company || '';
+            requiredSkills = job.required_skills || [];
+            preferredSkills = job.preferred_skills || [];
+            renderSkills('required'); renderSkills('preferred');
+            document.getElementById('salary_range').value = job.salary_range || '';
+            document.getElementById('benefits').value = job.benefits || '';
+            if (job.application_deadline) deadlineInput.value = job.application_deadline;
+            existingCompanyImageUrls = job.company_gallery_urls || [];
+            if (!existingCompanyImageUrls.length && (job.company_image_url || job.company_image)) {
+                existingCompanyImageUrls = [job.company_image_url || job.company_image];
+            }
+            setCompanyImagesPreview(existingCompanyImageUrls);
+        } catch (err) {
+            alert(`Error: ${err.message}`);
+            window.location.href = '/recruiter/manage-jobs/';
+        }
+    }
+
+    if (companyImagesInput) {
+        companyImagesInput.addEventListener('change', (e) => {
+            const validationMessage = validateCompanyImages();
+            if (validationMessage) {
+                alert(validationMessage);
+                companyImagesInput.value = '';
+                setCompanyImagesPreview(existingCompanyImageUrls);
+                return;
+            }
+
+            const files = Array.from(e.target.files || []);
+            if (!files.length) {
+                setCompanyImagesPreview(existingCompanyImageUrls);
+                return;
+            }
+
+            Promise.all(files.map((file) => new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (event) => resolve(event.target.result);
+                reader.readAsDataURL(file);
+            }))).then((previewUrls) => setCompanyImagesPreview(previewUrls));
+        });
+    }
+
+    jobForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('job-submit-btn');
+        btn.disabled = true;
+        btn.innerText = editJobId ? 'Saving...' : 'Posting...';
+
+        const companyImagesError = validateCompanyImages();
+        if (companyImagesError) {
+            alert(companyImagesError);
+            btn.disabled = false;
+            btn.innerText = editJobId ? 'Save Changes' : 'Post Job';
+            return;
+        }
+
+        if (!requiredSkills.length) {
+            alert('Please add at least one required skill.');
+            btn.disabled = false;
+            btn.innerText = editJobId ? 'Save Changes' : 'Post Job';
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('title', document.getElementById('title').value.trim());
+        formData.append('company_name', document.getElementById('company_name').value.trim());
+        formData.append('location', document.getElementById('location').value.trim());
+        formData.append('employment_type', document.getElementById('employment_type').value);
+        formData.append('min_experience', parseInt(document.getElementById('experience').value || '0', 10));
+        listFromInput(document.getElementById('education').value).forEach((item) => formData.append('required_education', item));
+        formData.append('description', document.getElementById('description').value.trim());
+        formData.append('key_responsibilities', document.getElementById('key_responsibilities').value.trim());
+        formData.append('about_company', document.getElementById('about_company').value.trim());
+        requiredSkills.forEach((skill) => formData.append('required_skills', skill));
+        preferredSkills.forEach((skill) => formData.append('preferred_skills', skill));
+        formData.append('salary_range', document.getElementById('salary_range').value.trim());
+        formData.append('application_deadline', document.getElementById('application_deadline').value);
+        formData.append('benefits', document.getElementById('benefits').value.trim());
+        Array.from(companyImagesInput.files || []).forEach((file) => formData.append('company_images', file));
+
+        try {
+            if (editJobId) {
+                await apiRequest(`/jobs/posts/${editJobId}/`, { method: 'PATCH', body: formData });
+                window.location.href = '/recruiter/manage-jobs/';
+            } else {
+                await apiRequest('/jobs/posts/', { method: 'POST', body: formData });
+                window.location.href = '/recruiter/dashboard/';
+            }
+        } catch (err) {
+            alert(err.message);
+            btn.disabled = false;
+            btn.innerText = editJobId ? 'Save Changes' : 'Post Job';
+        }
+    });
+
+    loadJobForEdit();
+</script>
+{% endblock %}

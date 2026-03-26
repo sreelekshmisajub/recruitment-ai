@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Login | IntelliRecruit AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+<style>
+    .auth-vault-premium {
+        display: flex;
+        min-height: calc(100vh - 80px);
+        background: white;
+        overflow: hidden;
+    }
+    .auth-brand-side {
+        flex: 1;
+        background: #0f172a;
+        padding: 5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        color: white;
+        position: relative;
+    }
+    .auth-form-side {
+        width: 550px;
+        padding: 5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background: white;
+    }
+    .hero-glow-auth {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at 0% 0%, rgba(14, 165, 233, 0.2) 0%, transparent 70%);
+        top: 0;
+        left: 0;
+        pointer-events: none;
+    }
+    .form-control-premium {
+        border-radius: 12px;
+        padding: 0.85rem 1.25rem;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+    }
+    .form-control-premium:focus {
+        background: white;
+        border-color: #0ea5e9;
+        box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-vault-premium fade-in-up">
+    <div class="auth-brand-side d-none d-lg-flex">
+        <div class="hero-glow-auth"></div>
+        <div class="position-relative z-index-1">
+            <div class="badge bg-primary rounded-pill px-3 py-2 fw-800 mb-4" style="font-size: 0.7rem;">SECURE LOGIN</div>
+            <h1 class="fw-800 display-4 mb-4">Welcome Back to <span class="text-primary">IntelliRecruit AI</span></h1>
+            <p class="fs-5 opacity-75 mb-5" style="max-width: 450px;">Sign in to continue to your candidate, recruiter, or admin workspace.</p>
+
+            <div class="mt-5 pt-5">
+                <img src="{% static 'images/login_auth.png' %}" alt="Login" class="img-fluid rounded-4 shadow-2xl">
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-form-side">
+        <div class="mb-5">
+            <h3 class="fw-800 text-dark mb-2">Sign In</h3>
+            <p class="text-muted small">Enter your credentials to access your account.</p>
+        </div>
+
+        <form id="login-form" novalidate>
+            {% csrf_token %}
+
+            <div class="mb-4">
+                <label class="extra-small fw-800 text-muted text-uppercase mb-2" style="letter-spacing: 0.05rem;">Username or Email</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0"><i class="fas fa-fingerprint text-primary opacity-50"></i></span>
+                    <input type="text" id="username" class="form-control form-control-premium border-0" placeholder="e.g. johndoe or john@example.com" required>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label class="extra-small fw-800 text-muted text-uppercase" style="letter-spacing: 0.05rem;">Password</label>
+                    <a href="{% url 'password_reset' %}" class="tiny fw-800 text-primary text-decoration-none">Forgot password?</a>
+                </div>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0"><i class="fas fa-shield-halved text-primary opacity-50"></i></span>
+                    <input type="password" id="password" class="form-control form-control-premium border-0" placeholder="Enter password" required>
+                    <button class="btn btn-light border-0 toggle-password" type="button" data-target="password">
+                        <i class="fas fa-eye text-muted"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="extra-small fw-800 text-muted text-uppercase mb-2" style="letter-spacing: 0.05rem;">Sign In As <span class="text-danger">*</span></label>
+                <select id="role-selector" class="form-select form-control-premium border-0 shadow-none">
+                    <option value="candidate">👤 Candidate</option>
+                    <option value="recruiter">🏢 Recruiter</option>
+                    <option value="admin" selected>🛡️ Admin Console</option>
+                </select>
+                <small class="text-muted mt-1 d-block" style="font-size:0.75rem;">⚠️ Make sure you select the correct role before logging in.</small>
+            </div>
+
+            <div class="mb-5 form-check">
+                <input type="checkbox" class="form-check-input" id="remember">
+                <label class="form-check-label extra-small text-muted fw-bold" for="remember">Keep me signed in on this device</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary rounded-pill w-100 py-3 fw-800 shadow-lg mb-4">Log In</button>
+
+            <div class="text-center extra-small text-muted fw-bold">
+                Don't have an account? <a href="/register/" class="text-primary text-decoration-none">Create Account</a>
+            </div>
+        </form>
+
+        <div class="mt-auto pt-5 border-top">
+            <p class="text-center tiny text-muted fw-600 mb-0">&copy; 2026 IntelliRecruit AI</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/auth.js' %}"></script>
+{% endblock %}

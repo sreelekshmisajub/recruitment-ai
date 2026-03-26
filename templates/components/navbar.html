@@ -1,0 +1,85 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top py-3">
+    <div class="container">
+        <a class="navbar-brand fw-900 text-dark d-flex align-items-center gap-2" href="/">
+            <div class="bg-primary text-white p-2 rounded-3" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-brain"></i>
+            </div>
+            <span style="letter-spacing: -0.05rem;">IntelliRecruit <span class="text-primary">AI</span></span>
+        </a>
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="fas fa-bars-staggered"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-center gap-lg-3">
+                <li class="nav-item">
+                    <a class="nav-link fw-700 text-dark extra-small text-uppercase opacity-75 hover-opacity-100" href="/jobs/">Browse Jobs</a>
+                </li>
+                {% if user.is_authenticated %}
+                <li class="nav-item">
+                    {% if user.role == 'candidate' or user.role == 'recruiter' %}
+                    <a class="nav-link p-2 bg-light rounded-circle text-muted" href="/messenger/" title="Messenger">
+                        <i class="far fa-comments fa-lg"></i>
+                    </a>
+                    {% endif %}
+                </li>
+                <li class="nav-item">
+                    {% if user.role == 'candidate' %}
+                    <a class="nav-link p-2 bg-light rounded-circle text-muted" href="/candidate/notifications/" title="Alerts">
+                        <i class="far fa-bell fa-lg"></i>
+                    </a>
+                    {% elif user.role == 'recruiter' %}
+                    <a class="nav-link p-2 bg-light rounded-circle text-muted" href="/recruiter/notifications/" title="Alerts">
+                        <i class="far fa-bell fa-lg"></i>
+                    </a>
+                    {% elif user.is_staff or user.role == 'admin' %}
+                    <a class="nav-link p-2 bg-light rounded-circle text-muted" href="/admin-panel/notifications/" title="Alerts">
+                        <i class="far fa-bell fa-lg"></i>
+                    </a>
+                    {% endif %}
+                </li>
+                
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle bg-primary text-white px-4 py-2 rounded-pill fw-800 shadow-sm extra-small" href="#"
+                        id="userDropdown" role="button" data-bs-toggle="dropdown">
+                        {{ user.username|upper }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-4 p-3 mt-3 animate-up">
+                        <div class="px-3 py-2 border-bottom mb-2">
+                            <div class="extra-small text-muted fw-800 text-uppercase">SIGNED AS</div>
+                            <div class="small fw-700 text-dark">{{ user.username }} ({{ user.role|title }})</div>
+                        </div>
+                        {% if user.role == 'candidate' %}
+                        <li><a class="dropdown-item rounded-3 mb-1 fw-600 small" href="/candidate/dashboard/"><i class="fas fa-grid-2 me-2 opacity-50"></i>Dashboard</a></li>
+                        <li><a class="dropdown-item rounded-3 mb-1 fw-600 small" href="/candidate/profile/"><i class="fas fa-user-pen me-2 opacity-50"></i>Profile</a></li>
+                        {% elif user.role == 'recruiter' %}
+                        <li><a class="dropdown-item rounded-3 mb-1 fw-600 small" href="/recruiter/dashboard/"><i class="fas fa-briefcase-medical me-2 opacity-50"></i>Recruiter Dashboard</a></li>
+                        {% elif user.is_staff or user.role == 'admin' %}
+                        <li><a class="dropdown-item rounded-3 mb-1 fw-600 small" href="/admin-panel/"><i class="fas fa-terminal me-2 opacity-50"></i>Admin Panel</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider opacity-10"></li>
+                        <li><a class="dropdown-item text-danger rounded-3 fw-600 small" href="#" onclick="logout()"><i class="fas fa-power-off me-2 opacity-50"></i>Log Out</a></li>
+                    </ul>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-link fw-700 text-dark extra-small text-uppercase opacity-75 hover-opacity-100" href="/login/">Sign in</a>
+                </li>
+                <li class="nav-item">
+                    <a class="btn btn-primary rounded-pill px-4 py-2 fw-800 shadow-sm extra-small" href="/register/">CREATE ACCOUNT</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<style>
+    .animate-up {
+        animation: animUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes animUp {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .hover-opacity-100:hover { opacity: 1 !important; }
+</style>

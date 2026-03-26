@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Master Console | IntelliRecruit AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/dashboard.css">
+<style>
+    .welcome-banner {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        border-radius: 24px;
+        padding: 3rem;
+        color: white;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    .welcome-banner::after {
+        content: '';
+        position: absolute;
+        top: -50px;
+        right: -50px;
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(circle, rgba(14, 165, 233, 0.1) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .quick-stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-0">
+    <div class="col-md-3 d-none d-md-block h-100">
+        {% include "components/sidebar_admin.html" %}
+    </div>
+    <div class="col-md-9 p-4 p-lg-5">
+        <!-- Welcome Section -->
+        <div class="welcome-banner animate-up shadow-lg">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <p class="small fw-bold text-uppercase mb-2 opacity-50" style="letter-spacing: 0.1em;">Master Control Panel</p>
+                    <h2 class="fw-800 mb-2">Systems Operational, {{ user.username|title }}</h2>
+                    <p class="mb-0 opacity-75">Your central orchestration hub for users, jobs, and platform intelligence.</p>
+                </div>
+                <div class="col-md-4 text-md-end mt-4 mt-md-0">
+                    <div class="d-inline-flex align-items-center gap-2 bg-white bg-opacity-10 rounded-pill px-4 py-2 border border-white border-opacity-10">
+                        <span class="pulse-dot"></span>
+                        <span class="small fw-800">LIVE MONITORING</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Global Stats -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <div class="stat-card border-0 shadow-sm animate-up" style="animation-delay: 0.1s;">
+                    <div class="quick-stat-icon bg-primary bg-opacity-10 text-primary">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <p class="text-muted extra-small fw-800 text-uppercase mb-1">Total Candidates</p>
+                    <h2 class="stat-number text-dark mb-0">{{ total_candidates|default:0 }}</h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card border-0 shadow-sm animate-up" style="animation-delay: 0.2s;">
+                    <div class="quick-stat-icon bg-info bg-opacity-10 text-info">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <p class="text-muted extra-small fw-800 text-uppercase mb-1">Active Recruiters</p>
+                    <h2 class="stat-number text-dark mb-0">{{ total_recruiters|default:0 }}</h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card border-0 shadow-sm animate-up" style="animation-delay: 0.3s;">
+                    <div class="quick-stat-icon bg-emerald-soft text-success">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <p class="text-muted extra-small fw-800 text-uppercase mb-1">Job Broadcasts</p>
+                    <h2 class="stat-number text-dark mb-0">{{ total_jobs|default:0 }}</h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card border-0 shadow-sm animate-up" style="animation-delay: 0.4s;">
+                    <div class="quick-stat-icon bg-warning-soft text-warning">
+                        <i class="fas fa-paper-plane"></i>
+                    </div>
+                    <p class="text-muted extra-small fw-800 text-uppercase mb-1">Total Applications</p>
+                    <h2 class="stat-number text-dark mb-0">{{ total_apps|default:0 }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <!-- Recent Activity -->
+            <div class="col-lg-8 animate-up" style="animation-delay: 0.5s;">
+                <div class="dash-card border-0 h-100">
+                    <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="fw-800 text-dark mb-0">Recent Application Activity</h5>
+                        <a href="/admin-panel/manage-jobs/" class="extra-small fw-800 text-primary text-decoration-none">VIEW ALL <i class="fas fa-arrow-right ms-1"></i></a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>CANDIDATE</th>
+                                    <th>OPPORTUNITY</th>
+                                    <th>STATUS</th>
+                                    <th>TIME</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in recent_applications %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="profile-avatar" style="width: 32px; height: 32px; font-size: 0.8rem;">{{ app.candidate.username|first|upper }}</div>
+                                            <span class="small fw-700 text-dark">{{ app.candidate.username }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="small fw-600 text-muted">{{ app.job.title|truncatechars:25 }}</td>
+                                    <td>
+                                        <span class="badge {% if app.status == 'Accepted' %}bg-success-subtle text-success{% elif app.status == 'Rejected' %}bg-danger-subtle text-danger{% else %}bg-light text-muted{% endif %} rounded-pill px-3 py-1 tiny fw-800">
+                                            {{ app.status|upper }}
+                                        </span>
+                                    </td>
+                                    <td class="extra-small text-muted">{{ app.applied_at|timesince }} ago</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-5 text-muted small">No recent applications found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Jobs -->
+            <div class="col-lg-4 animate-up" style="animation-delay: 0.6s;">
+                <div class="dash-card border-0 h-100">
+                    <div class="p-4 border-bottom">
+                        <h5 class="fw-800 text-dark mb-0">Newly Broadcasted</h5>
+                    </div>
+                    <div class="p-4">
+                        <div class="d-grid gap-4">
+                            {% for job in recent_jobs %}
+                            <div class="d-flex align-items-start gap-3">
+                                <div class="bg-light p-2 rounded-3 text-primary border"><i class="fas fa-briefcase"></i></div>
+                                <div>
+                                    <h6 class="fw-800 text-dark mb-1" style="font-size: 0.9rem;">{{ job.title }}</h6>
+                                    <p class="extra-small text-muted mb-0">{{ job.recruiter.username }} | {{ job.created_at|date:"M d" }}</p>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <p class="text-center text-muted small my-5">No recent jobs posts.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Notifications -->
+        <div class="dash-card border-0 animate-up" style="animation-delay: 0.7s;">
+            <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="fw-800 text-dark mb-0">Global Notification Feed</h5>
+                <a href="/admin-panel/notifications/" class="extra-small fw-800 text-primary text-decoration-none">MANAGE ALL <i class="fas fa-cog ms-1"></i></a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>TARGET NODE</th>
+                            <th>PROTOCOL</th>
+                            <th>PAYLOAD</th>
+                            <th>TIMESTAMP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in recent_notifications %}
+                        <tr>
+                            <td><span class="badge bg-light text-dark fw-700 px-3 py-1 border small">{{ item.user.username }}</span></td>
+                            <td><span class="small fw-800 text-primary">{{ item.title|upper }}</span></td>
+                            <td class="small text-muted">{{ item.message|truncatechars:100 }}</td>
+                            <td class="extra-small text-muted">{{ item.created_at|timesince }} ago</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-5 text-muted small">Feed is currently empty.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

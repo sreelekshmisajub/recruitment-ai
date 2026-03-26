@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Professional Identity | IntelliRecruit AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/candidate_premium.css' %}">
+<style>
+    .round-photo-center {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    .round-photo-click-area {
+        width: 120px;
+        height: 120px;
+        border-radius: 30px;
+        background: #f1f5f9;
+        border: 2px dashed #cbd5e1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+    .round-photo-click-area:hover {
+        border-color: var(--candidate-primary);
+        background: #e0f2fe;
+    }
+    .round-photo-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .resume-upload-zone {
+        background: #f8fafc;
+        border: 2px dashed #cbd5e1;
+        border-radius: 20px;
+        padding: 3rem;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+    .resume-upload-zone:hover {
+        border-color: var(--candidate-primary);
+        background: white;
+    }
+    .profile-section-card {
+        background: white;
+        border-radius: 24px;
+        border: 1px solid var(--candidate-border);
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+    }
+    .form-label-premium {
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05rem;
+        color: var(--candidate-text-muted);
+        margin-bottom: 0.75rem;
+    }
+    .form-control-premium {
+        border-radius: 12px;
+        padding: 0.75rem 1.25rem;
+        border: 1px solid #e2e8f0;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+    }
+    .form-control-premium:focus {
+        border-color: var(--candidate-primary);
+        box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-0 h-100">
+    <div class="col-md-3 d-none d-md-block h-100">
+        {% include "components/sidebar_candidate.html" %}
+    </div>
+
+    <div class="col-md-9 p-lg-5 p-4">
+        <div class="mb-5 fade-in-up">
+            <h2 class="fw-800 text-dark mb-1">Candidate Profile</h2>
+            <p class="text-muted small">Update your personal details, skills, profile photo, and resume.</p>
+        </div>
+
+        <form id="profile-form" novalidate class="fade-in-up" style="animation-delay: 0.1s;">
+            {% csrf_token %}
+            
+            <div class="profile-section-card shadow-sm">
+                <div class="row align-items-center mb-5">
+                    <div class="col-md-auto">
+                        <div class="round-photo-center mb-0">
+                            <input type="file" id="profile-photo" class="d-none" accept="image/jpeg,image/png,image/jpg">
+                            <div id="profile-photo-click-area" class="round-photo-click-area shadow-sm" role="button" tabindex="0">
+                                {% if profile_photo_url %}
+                                <img id="profile-photo-preview" src="{{ profile_photo_url }}" alt="Profile photo" class="round-photo-image">
+                                <div id="profile-photo-placeholder" class="round-photo-placeholder d-none">{{ user.username|first|upper }}</div>
+                                {% else %}
+                                <img id="profile-photo-preview" src="" alt="Profile photo" class="round-photo-image d-none">
+                                <div id="profile-photo-placeholder" class="round-photo-placeholder h2 mb-0 fw-800 text-primary">{{ user.username|first|upper }}</div>
+                                {% endif %}
+                                <div class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle p-2 m-1 shadow" style="font-size: 0.6rem;">
+                                    <i class="fas fa-camera"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md ps-md-4">
+                        <h4 class="fw-800 text-dark mb-1">{{ user.username|title }}</h4>
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <span class="text-muted extra-small fw-600">Candidate ID: {{ profile.candidate_uid|default:"Not generated yet" }}</span>
+                        </div>
+                        <p class="small text-muted mb-0">Upload a clear profile photo and keep your profile details accurate.</p>
+                        <div id="profile-photo-error" class="small text-danger mt-2"></div>
+                        <div id="profile-photo-note" class="small text-success mt-2 fw-bold"></div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label-premium">Full Name</label>
+                        <input type="text" id="profile-username" class="form-control form-control-premium" value="{{ user.username }}" minlength="3" maxlength="150" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-premium">Email</label>
+                        <input type="email" class="form-control form-control-premium bg-light" value="{{ user.email }}" readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-premium">Phone Number</label>
+                        <input type="text" id="profile-phone" class="form-control form-control-premium" value="{{ user.phone|default:'' }}" minlength="10" maxlength="10" placeholder="9876543210" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-premium">Location</label>
+                        <input type="text" id="profile-location" class="form-control form-control-premium" value="{{ profile.location|default:'' }}" placeholder="City / Country / Remote" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label-premium">Professional Summary</label>
+                        <textarea id="profile-bio" class="form-control form-control-premium" rows="4" minlength="20" maxlength="1000" placeholder="Describe your background, skills, and experience..." required>{{ profile.bio|default:'' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-section-card shadow-sm">
+                <h5 class="fw-800 text-dark mb-4"><i class="fas fa-brain text-primary me-2"></i>Skills and Experience</h5>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label-premium">Years of Experience</label>
+                        <input type="number" id="profile-experience" class="form-control form-control-premium" value="{{ profile.total_experience_years|default:0 }}" min="0" max="50" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-premium">Education</label>
+                        <input type="text" id="profile-education" class="form-control form-control-premium" value="{{ profile.education_summary|default:'' }}" placeholder="e.g. MS in Data Science" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label-premium">Skills (comma separated)</label>
+                        <input type="text" id="profile-skills" class="form-control form-control-premium" value="{{ profile.skills|join:', ' }}" placeholder="React, Python, Cloud Arch, FinOps" required>
+                        <div class="form-text extra-small opacity-75">These skills are used for resume matching and job recommendations.</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label-premium">LinkedIn URL</label>
+                        <input type="url" id="profile-linkedin" class="form-control form-control-premium" value="{{ profile.linkedin_url|default:'' }}" placeholder="https://linkedin.com/in/username">
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-section-card shadow-sm">
+                <h5 class="fw-800 text-dark mb-4"><i class="fas fa-file-invoice text-primary me-2"></i>Resume</h5>
+                
+                {% if profile.parsed_skills %}
+                <div class="glass-card mb-4 p-3 border-start border-4 border-info" style="background: #f0f9ff;">
+                    <h6 class="extra-small fw-800 text-info mb-2 text-uppercase">Latest Resume Analysis</h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="tiny text-muted fw-bold">DETECTED EXPERIENCE</div>
+                            <div class="small fw-700 text-dark">{{ profile.parsed_experience_years }} Years</div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="tiny text-muted fw-bold">EXTRACTED SKILLS</div>
+                            <div class="small fw-700 text-dark line-clamp-1">{{ profile.parsed_skills|join:", " }}</div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="resume-upload-zone mb-4">
+                    <i class="fas fa-file-upload fa-3x text-primary opacity-25 mb-3"></i>
+                    <h6 class="fw-800 text-dark">Upload Resume</h6>
+                    <p class="extra-small text-muted mb-4 mx-auto" style="max-width: 400px;">Uploading a new resume updates the resume used for job matching and applications.</p>
+                    <input type="file" id="profile-resume" class="form-control w-75 mx-auto rounded-pill" accept=".pdf,.doc,.docx,.txt" style="border-style: solid;">
+                    <div id="selected-resume-name" class="small text-primary fw-bold mt-3"></div>
+                </div>
+
+                <div id="current-resume-card" class="p-3 rounded-4 border {% if profile.resume %}bg-white shadow-sm border-success-subtle{% else %}bg-light border-dashed{% endif %} d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="icon-box p-3 rounded-3 {% if profile.resume %}bg-success-premium text-success{% else %}bg-secondary-subtle text-muted{% endif %}">
+                            <i class="fas fa-file-pdf fa-lg"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-dark small" id="current-resume-status">
+                                {% if profile.resume %}Current Resume{% else %}Current Resume{% endif %}
+                            </div>
+                            <div class="tiny text-muted" id="current-resume-meta">
+                                {% if profile.resume %}Your resume is uploaded and available in your profile.{% else %}No resume uploaded yet.{% endif %}
+                            </div>
+                            {% if profile.resume %}
+                            <div class="tiny text-muted mt-1" id="current-resume-file">{{ profile_resume_name|default:"Resume uploaded" }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div id="current-resume-actions" class="gap-2 {% if profile.resume %}d-flex{% else %}d-none{% endif %}">
+                        {% if profile.resume %}
+                        <a id="current-resume-view" href="{{ profile.resume.url }}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold">View Resume</a>
+                        <a id="current-resume-download" href="{{ profile.resume.url }}" download class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm">Download</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="sticky-bottom py-4 bg-white border-top mt-5" style="z-index: 100;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="extra-small text-muted fw-600">Save your profile changes</div>
+                        <div class="tiny text-muted">Updated details are used across the candidate side of the platform.</div>
+                    </div>
+                    <button type="submit" id="profile-save-btn" class="btn btn-primary rounded-pill px-5 fw-800 shadow-lg">Save Changes</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // JS Logic preserved perfectly, just updated selector names if needed
+    const profileForm = document.getElementById('profile-form');
+    const photoInput = document.getElementById('profile-photo');
+    const photoClickArea = document.getElementById('profile-photo-click-area');
+    const photoPreview = document.getElementById('profile-photo-preview');
+    const photoPlaceholder = document.getElementById('profile-photo-placeholder');
+    const photoNote = document.getElementById('profile-photo-note');
+    const photoError = document.getElementById('profile-photo-error');
+    const resumeInput = document.getElementById('profile-resume');
+    const resumeSelectionNote = document.getElementById('selected-resume-name');
+    const currentResumeCard = document.getElementById('current-resume-card');
+    const currentResumeStatus = document.getElementById('current-resume-status');
+    const currentResumeMeta = document.getElementById('current-resume-meta');
+    const currentResumeActions = document.getElementById('current-resume-actions');
+    const currentResumeView = document.getElementById('current-resume-view');
+    const currentResumeDownload = document.getElementById('current-resume-download');
+    const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]').value;
+    
+    let initialPhotoSrc = photoPreview.getAttribute('src') || '';
+    let hasInitialPhoto = !photoPreview.classList.contains('d-none');
+    let selectedPhotoFile = null;
+    let selectedPhotoUrl = null;
+
+    // Helper functions (same as original)
+    function parseApiError(payload, fallback) {
+        if (!payload || typeof payload !== 'object') return { field: null, message: fallback };
+        if (payload.reason && payload.error) return { field: 'resume', message: payload.reason };
+        if (payload.error) return { field: null, message: payload.error };
+        const entries = Object.entries(payload);
+        if (!entries.length) return { field: null, message: fallback };
+        const [field, value] = entries[0];
+        return { field, message: Array.isArray(value) ? value[0] : value };
+    }
+
+    function setFieldValidity(input, message) {
+        if (!input) return;
+        input.setCustomValidity(message || '');
+        if (message) input.reportValidity();
+    }
+
+    function clearFieldValidity(input) { setFieldValidity(input, ''); }
+
+    photoClickArea.addEventListener('click', () => photoInput.click());
+    
+    photoInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+            photoError.textContent = 'Please upload a valid image (JPG/PNG).';
+            return;
+        }
+        selectedPhotoFile = file;
+        const reader = new FileReader();
+        reader.onload = () => {
+            photoPreview.src = reader.result;
+            photoPreview.classList.remove('d-none');
+            photoPlaceholder.classList.add('d-none');
+            photoNote.textContent = `Selected: ${file.name}`;
+            photoError.textContent = '';
+        };
+        reader.readAsDataURL(file);
+    });
+
+    resumeInput.addEventListener('change', () => {
+        const file = resumeInput.files[0];
+        if (file) {
+            resumeSelectionNote.textContent = `Selected resume: ${file.name}`;
+            clearFieldValidity(resumeInput);
+        }
+    });
+
+    profileForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('profile-save-btn');
+        btn.disabled = true;
+        btn.innerText = 'Saving...';
+
+        const formData = new FormData();
+        formData.append('username', document.getElementById('profile-username').value);
+        formData.append('phone', document.getElementById('profile-phone').value);
+        formData.append('location', document.getElementById('profile-location').value);
+        formData.append('bio', document.getElementById('profile-bio').value);
+        formData.append('education_summary', document.getElementById('profile-education').value);
+        formData.append('linkedin_url', document.getElementById('profile-linkedin').value);
+        formData.append('total_experience_years', document.getElementById('profile-experience').value);
+        
+        const skillsArr = document.getElementById('profile-skills').value.split(',').map(s => s.trim()).filter(Boolean);
+        skillsArr.forEach(s => formData.append('skills', s));
+
+        if (selectedPhotoFile) formData.append('profile_photo', selectedPhotoFile);
+        if (resumeInput.files[0]) formData.append('resume', resumeInput.files[0]);
+
+        try {
+            await apiRequest('/users/profile/', {
+                method: 'PATCH',
+                body: formData
+            });
+            alert('Profile saved successfully.');
+            location.reload();
+        } catch (err) {
+            alert(err.message || 'Unable to save the profile.');
+        } finally {
+            btn.disabled = false;
+            btn.innerText = 'Save Changes';
+        }
+    });
+</script>
+{% endblock %}

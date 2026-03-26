@@ -1,0 +1,439 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Application Status | IntelliRecruit AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/candidate_premium.css' %}">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    .status-shell {
+        background: white;
+        border-radius: 28px;
+        border: 1px solid var(--candidate-border);
+        overflow: hidden;
+    }
+
+    .status-hero {
+        padding: 2.5rem;
+        background:
+            radial-gradient(circle at top right, rgba(14, 165, 233, 0.12), transparent 38%),
+            linear-gradient(135deg, #f8fbff 0%, #ffffff 100%);
+        border-bottom: 1px solid var(--candidate-border);
+    }
+
+    .summary-card,
+    .detail-card,
+    .score-card {
+        background: white;
+        border: 1px solid var(--candidate-border);
+        border-radius: 22px;
+        box-shadow: var(--candidate-shadow-sm);
+    }
+
+    .summary-card,
+    .detail-card {
+        padding: 1.5rem;
+    }
+
+    .score-card {
+        padding: 1.25rem;
+        height: 100%;
+    }
+
+    .tracker-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    .tracker-step {
+        position: relative;
+        padding: 1.25rem;
+        border-radius: 20px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        min-height: 145px;
+    }
+
+    .tracker-step.completed {
+        border-color: rgba(16, 185, 129, 0.2);
+        background: rgba(16, 185, 129, 0.08);
+    }
+
+    .tracker-step.active {
+        border-color: rgba(14, 165, 233, 0.2);
+        background: rgba(14, 165, 233, 0.08);
+    }
+
+    .tracker-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 0.65rem;
+        vertical-align: middle;
+        background: #cbd5e1;
+    }
+
+    .tracker-step.completed .tracker-dot {
+        background: #10b981;
+    }
+
+    .tracker-step.active .tracker-dot {
+        background: #0ea5e9;
+        box-shadow: 0 0 0 6px rgba(14, 165, 233, 0.12);
+    }
+
+    .check-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border-radius: 999px;
+        padding: 0.35rem 0.8rem;
+        font-size: 0.75rem;
+        font-weight: 800;
+    }
+
+    .check-pass {
+        color: #047857;
+        background: rgba(16, 185, 129, 0.12);
+    }
+
+    .check-fail {
+        color: #b91c1c;
+        background: rgba(239, 68, 68, 0.12);
+    }
+
+    .check-pending {
+        color: #9a6700;
+        background: rgba(245, 158, 11, 0.15);
+    }
+
+    .skill-tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.45rem 0.8rem;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 0.75rem;
+        font-weight: 700;
+        border: 1px solid rgba(59, 130, 246, 0.12);
+    }
+
+    .metric-ring {
+        width: 108px;
+        height: 108px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: conic-gradient(#0ea5e9 calc(var(--score) * 1%), #e2e8f0 0);
+        padding: 8px;
+    }
+
+    .metric-ring > span {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        color: #0f172a;
+    }
+
+    @media (max-width: 991.98px) {
+        .tracker-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-0 h-100">
+    <div class="col-md-3 d-none d-md-block h-100">
+        {% include "components/sidebar_candidate.html" %}
+    </div>
+
+    <div class="col-md-9 p-lg-5 p-4">
+        <div class="status-shell fade-in-up">
+            <div class="status-hero">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-4">
+                    <div>
+                        <a href="{% url 'candidate-applications' %}" class="text-decoration-none small fw-700 text-primary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Applications
+                        </a>
+                        <div class="mt-3 extra-small text-uppercase fw-800 text-muted" style="letter-spacing: 0.08rem;">
+                            Application Status
+                        </div>
+                        <h2 class="fw-800 text-dark mb-2 mt-2">{{ application.job.title }}</h2>
+                        <div class="d-flex flex-wrap align-items-center gap-3 text-muted small">
+                            <span><i class="fas fa-building me-2 text-primary opacity-75"></i>{{ application.job.company_name|default:application.job.recruiter.username }}</span>
+                            <span><i class="fas fa-map-marker-alt me-2 text-primary opacity-75"></i>{{ application.job.location|default:"Remote" }}</span>
+                            <span><i class="fas fa-briefcase me-2 text-primary opacity-75"></i>{{ application.job.employment_type|default:"Full-time" }}</span>
+                        </div>
+                    </div>
+
+                    <div class="summary-card" style="min-width: 280px;">
+                        <div class="extra-small fw-800 text-muted text-uppercase mb-2">Current State</div>
+                        {% if status_theme == 'success' %}
+                        <div class="badge-premium badge-success-premium mb-3">Accepted</div>
+                        {% elif status_theme == 'danger' %}
+                        <div class="badge-premium badge-danger-premium mb-3">Rejected</div>
+                        {% else %}
+                        <div class="badge-premium badge-primary-premium mb-3">In Process</div>
+                        {% endif %}
+                        <h6 class="fw-800 text-dark mb-2">{{ status_headline }}</h6>
+                        <p class="text-muted small mb-0">{{ status_summary }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 p-lg-5">
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-8">
+                        <div class="detail-card h-100">
+                            <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+                                <div>
+                                    <div class="extra-small fw-800 text-muted text-uppercase mb-2">Tracking Timeline</div>
+                                    <h5 class="fw-800 text-dark mb-1">Application Process</h5>
+                                    <p class="small text-muted mb-0">Follow each stage of this application from submission to outcome.</p>
+                                </div>
+                                <div class="tiny text-muted text-end">
+                                    Applied on {{ application.applied_at|date:"M d, Y" }}
+                                </div>
+                            </div>
+
+                            <div class="tracker-grid">
+                                {% for step in status_steps %}
+                                <div class="tracker-step {{ step.state }}">
+                                    <div class="fw-800 text-dark mb-2">
+                                        <span class="tracker-dot"></span>{{ step.title }}
+                                    </div>
+                                    <div class="small text-muted">{{ step.detail }}</div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="detail-card h-100">
+                            <div class="extra-small fw-800 text-muted text-uppercase mb-2">Match Score</div>
+                            <h5 class="fw-800 text-dark mb-4">Resume Alignment</h5>
+                            <div class="d-flex justify-content-center mb-4">
+                                <div class="metric-ring" style="--score: {{ application.suitability_score|default:0 }};">
+                                    <span>{{ application.suitability_score|floatformat:0 }}%</span>
+                                </div>
+                            </div>
+                            <div class="small text-muted text-center mb-4">
+                                This score reflects how closely your resume matched the requirements for this role.
+                            </div>
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'job-detail' application.job.id %}" class="btn btn-primary rounded-pill fw-800">View Job</a>
+                                {% if application.status == 'Accepted' %}
+                                <a href="{% url 'candidate-assessments' %}" class="btn btn-outline-success rounded-pill fw-800">
+                                    {% if assessment_assigned %}Open Assessment{% else %}Go to Assessments{% endif %}
+                                </a>
+                                {% endif %}
+                                <button type="button" class="btn btn-light rounded-pill fw-800" onclick="startConversation({{ application.job.recruiter.id }})">
+                                    Message Recruiter
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if screening_error %}
+                <div class="alert alert-warning rounded-4 border-0 px-4 py-3 mb-4">
+                    <div class="fw-800 text-dark mb-1">Screening Update</div>
+                    <div class="small mb-0">{{ screening_error }}</div>
+                </div>
+                {% endif %}
+
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-7">
+                        <div class="detail-card h-100">
+                            <div class="extra-small fw-800 text-muted text-uppercase mb-2">Mandatory Checks</div>
+                            <h5 class="fw-800 text-dark mb-4">What the system evaluated</h5>
+                            <div class="d-grid gap-3">
+                                {% for check in mandatory_checks %}
+                                <div class="d-flex justify-content-between align-items-start gap-3 p-3 rounded-4" style="background: #f8fafc;">
+                                    <div>
+                                        <div class="fw-800 text-dark mb-1">{{ check.title }}</div>
+                                        <div class="small text-muted">{{ check.summary }}</div>
+                                    </div>
+                                    <div class="check-pill {{ check.badge_class }}">
+                                        {% if check.badge_class == 'check-pass' %}
+                                        <i class="fas fa-check-circle"></i>
+                                        {% elif check.badge_class == 'check-pending' %}
+                                        <i class="fas fa-hourglass-half"></i>
+                                        {% else %}
+                                        <i class="fas fa-circle-exclamation"></i>
+                                        {% endif %}
+                                        {{ check.badge_label }}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            {% if application.status == 'Rejected' and application.rejection_reasons %}
+                            <div class="mt-4 p-4 rounded-4" style="background: rgba(239, 68, 68, 0.06); border: 1px dashed rgba(239, 68, 68, 0.2);">
+                                <div class="fw-800 text-danger mb-2">Why this application was rejected</div>
+                                <ul class="mb-0 ps-3 small text-danger">
+                                    {% for reason in application.rejection_reasons %}
+                                    <li class="mb-2">{{ reason }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="detail-card h-100">
+                            <div class="extra-small fw-800 text-muted text-uppercase mb-2">Submitted Profile Signals</div>
+                            <h5 class="fw-800 text-dark mb-4">Detected Candidate Skills</h5>
+                            {% if candidate_skill_tags %}
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for skill in candidate_skill_tags %}
+                                <span class="skill-tag">{{ skill }}</span>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <p class="small text-muted mb-0">Detected skills will appear here once screening completes.</p>
+                            {% endif %}
+
+                            <div class="mt-4 pt-4 border-top">
+                                <div class="extra-small fw-800 text-muted text-uppercase mb-2">Resume</div>
+                                {% if application.resume %}
+                                <a href="{{ application.resume.url }}" target="_blank" class="btn btn-outline-primary rounded-pill fw-800">
+                                    View Submitted Resume
+                                </a>
+                                {% else %}
+                                <p class="small text-muted mb-0">No resume file is available for preview.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-card">
+                    <div class="extra-small fw-800 text-muted text-uppercase mb-2">Score Breakdown</div>
+                    <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
+                        <div>
+                            <h5 class="fw-800 text-dark mb-1">How the match score was built</h5>
+                            <p class="small text-muted mb-0">Each section below shows where your profile aligned with this job and where the gaps remain.</p>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        {% for card in score_cards %}
+                        <div class="col-md-6 col-xl-4">
+                            <div class="score-card">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                    <div class="fw-800 text-dark">{{ card.title }}</div>
+                                    {% if card.weighted_score is not None %}
+                                    <div class="badge bg-light text-primary border rounded-pill px-3 py-2">{{ card.weighted_score|floatformat:1 }} pts</div>
+                                    {% endif %}
+                                </div>
+                                {% if card.footnote %}
+                                <div class="small text-muted mb-3">{{ card.footnote }}</div>
+                                {% endif %}
+                                {% if card.matched_items %}
+                                <div class="extra-small fw-800 text-success text-uppercase mb-2">Matched</div>
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    {% for item in card.matched_items %}
+                                    <span class="skill-tag" style="background: rgba(16, 185, 129, 0.1); color: #047857; border-color: rgba(16, 185, 129, 0.15);">{{ item }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                {% if card.missing_items %}
+                                <div class="extra-small fw-800 text-danger text-uppercase mb-2">Missing</div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% for item in card.missing_items %}
+                                    <span class="skill-tag" style="background: rgba(239, 68, 68, 0.08); color: #b91c1c; border-color: rgba(239, 68, 68, 0.12);">{{ item }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                {% if not card.matched_items and not card.missing_items %}
+                                <div class="small text-muted">This section was evaluated using the structured data in your resume.</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-12">
+                            <div class="text-center py-4">
+                                <div class="opacity-25 mb-3"><i class="fas fa-chart-line fa-3x"></i></div>
+                                <div class="small text-muted">Score details will appear here after screening finishes.</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function getStatusCsrfToken() {
+        const cookies = document.cookie ? document.cookie.split(';') : [];
+        for (const rawCookie of cookies) {
+            const cookie = rawCookie.trim();
+            if (cookie.startsWith('csrftoken=')) {
+                return decodeURIComponent(cookie.substring('csrftoken='.length));
+            }
+        }
+        return '';
+    }
+
+    async function postStatusJson(url, options = {}) {
+        if (typeof window.requestJson === 'function') {
+            return window.requestJson(url, options);
+        }
+
+        const requestOptions = { ...options };
+        const headers = {
+            Accept: 'application/json',
+            'X-CSRFToken': getStatusCsrfToken(),
+            ...(requestOptions.headers || {})
+        };
+
+        if (requestOptions.body && !(requestOptions.body instanceof FormData)) {
+            headers['Content-Type'] = 'application/json';
+            requestOptions.body = JSON.stringify(requestOptions.body);
+        }
+
+        const response = await fetch(url, {
+            ...requestOptions,
+            headers
+        });
+        const payload = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(payload.detail || payload.error || payload.reason || 'Request failed');
+        }
+
+        return payload;
+    }
+
+    async function startConversation(userId) {
+        try {
+            const data = await postStatusJson(`/messenger/api/start/${userId}/`, {
+                method: 'POST',
+                body: {}
+            });
+            window.location.href = data.redirect_url || `/messenger/chat/${data.convo_id}/`;
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+</script>
+{% endblock %}

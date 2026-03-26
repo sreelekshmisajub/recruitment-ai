@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Candidate Assessments | IntelliRecruit AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/candidate_premium.css' %}">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    .assessment-card {
+        background: white;
+        border-radius: 24px;
+        border: 1px solid var(--candidate-border);
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        display: flex;
+        flex-direction: column;
+    }
+    .assessment-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--candidate-shadow-lg);
+        border-color: var(--candidate-primary);
+    }
+    .assessment-card-header {
+        background: #f8fafc;
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .instruction-box {
+        background: #f1f5f9;
+        border-radius: 16px;
+        padding: 1.25rem;
+        border: 1px solid #e2e8f0;
+        font-size: 0.85rem;
+        color: var(--candidate-text-muted);
+    }
+    .submission-area {
+        border-top: 1px solid #f1f5f9;
+        padding-top: 2rem;
+        margin-top: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-0 h-100">
+    <div class="col-md-3 d-none d-md-block h-100">
+        {% include "components/sidebar_candidate.html" %}
+    </div>
+
+    <div class="col-md-9 p-lg-5 p-4">
+        <header class="page-header fade-in-up mb-5">
+            <h2 class="fw-800 text-dark">Assigned Assessments</h2>
+            <p class="text-muted small">Complete assessments assigned to your accepted applications.</p>
+        </header>
+
+        <div class="row g-4 fade-in-up" style="animation-delay: 0.1s;">
+            {% for assessment in assessments %}
+            <div class="col-lg-6">
+                <div class="assessment-card h-100 shadow-sm">
+                    <div class="assessment-card-header">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-primary-subtle text-primary p-2 rounded-3" style="background: rgba(14, 165, 233, 0.1);">
+                                <i class="fas fa-clipboard-check fa-lg"></i>
+                            </div>
+                            <h6 class="fw-800 text-dark mb-0">{{ assessment.get_test_type_display }}</h6>
+                        </div>
+                        {% if assessment.status == 'Completed' %}
+                        <span class="badge badge-premium badge-success-premium px-3 py-2">Completed</span>
+                        {% else %}
+                        <span class="badge badge-premium badge-warning-premium px-3 py-2">Assigned</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="p-4 flex-grow-1">
+                        <div class="mb-4">
+                            <div class="extra-small text-muted fw-800 text-uppercase mb-2" style="letter-spacing: 0.05rem;">Job</div>
+                            <h6 class="fw-800 mb-1 text-dark">{{ assessment.application.job.title }}</h6>
+                            <div class="small text-primary fw-bold"><i class="fas fa-building me-1 opacity-50"></i>{{ assessment.application.job.company_name|default:assessment.application.job.recruiter.username }}</div>
+                        </div>
+
+                        <div class="d-flex flex-column gap-2 mb-4 text-muted extra-small fw-600">
+                            <div><i class="far fa-calendar me-2 text-primary"></i> Assigned: {{ assessment.assigned_at|date:"M d, Y" }}</div>
+                            <div><i class="far fa-clock me-2 text-primary"></i> Due: {% if assessment.due_date %}{{ assessment.due_date|date:"M d, Y" }}{% else %}No due date specified{% endif %}</div>
+                        </div>
+
+                        {% if assessment.instructions %}
+                        <div class="mb-4">
+                            <div class="extra-small text-muted fw-800 text-uppercase mb-2" style="letter-spacing: 0.05rem;">Instructions</div>
+                            <div class="instruction-box">
+                                <i class="fas fa-info-circle me-2 text-primary opacity-50"></i>{{ assessment.instructions }}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if assessment.status == 'Completed' %}
+                        <div class="submission-area pt-4">
+                            {% if assessment.submission_text %}
+                            <div class="bg-light p-3 rounded-4 mb-3">
+                                <div class="extra-small fw-800 text-muted mb-2 text-uppercase">Your Submission</div>
+                                <div class="small text-secondary fw-500">{{ assessment.submission_text }}</div>
+                            </div>
+                            {% endif %}
+
+                    {% if assessment.score is not None %}
+                    <div class="glass-card mb-3 p-3 border-start border-4 border-success d-flex align-items-center shadow-none" style="background: #ecfdf5;">
+                        <div class="fs-2 fw-800 text-success me-3">{{ assessment.score|floatformat:1 }}</div>
+                        <div class="flex-grow-1">
+                            <div class="extra-small fw-800 text-success text-uppercase">Score</div>
+                            <div class="tiny text-success opacity-75">Out of {{ assessment.max_score|floatformat:0 }}</div>
+                        </div>
+                        <div class="bg-white rounded-circle p-2 text-success"><i class="fas fa-check"></i></div>
+                    </div>
+                    <div class="extra-small fw-800 text-uppercase {% if assessment.has_passed %}text-success{% else %}text-danger{% endif %}">
+                        Result: {{ assessment.has_passed|yesno:"Passed,Failed" }}
+                    </div>
+                    {% if assessment.feedback %}
+                    <div class="bg-light p-3 rounded-4">
+                        <div class="extra-small fw-800 text-muted mb-2 text-uppercase">Recruiter Feedback</div>
+                        <div class="small text-secondary fw-500">{{ assessment.feedback }}</div>
+                            </div>
+                            {% endif %}
+                            {% else %}
+                            <div class="glass-card p-4 text-center border-dashed" style="background: #f8fafc;">
+                                <i class="fas fa-hourglass-half text-primary fa-2x mb-3 opacity-25"></i>
+                                <h6 class="fw-800 text-dark mb-1">Submission received</h6>
+                                <p class="extra-small text-muted mb-0">Your submission is awaiting recruiter review.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                        <div class="submission-area">
+                            <form class="assessment-submit-form" data-assessment-id="{{ assessment.id }}">
+                                <div class="mb-3">
+                                    <label class="extra-small fw-800 text-muted text-uppercase mb-2" style="letter-spacing: 0.05rem;">Assessment Response</label>
+                                    <textarea class="form-control border-0 bg-light rounded-4 p-4 small" rows="5" name="submission_text" placeholder="Enter your answer or submission details here..." required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary rounded-pill w-100 py-3 fw-800 shadow-sm mt-2">Submit Assessment</button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <div class="glass-card bg-white p-5 border-dashed">
+                    <div class="opacity-10 mb-4"><i class="fas fa-tasks fa-5x"></i></div>
+                    <h5 class="fw-800 text-dark">No assessments assigned.</h5>
+                    <p class="text-muted small">Accepted applications with assessments will appear here.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.assessment-submit-form').forEach((form) => {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = form.querySelector('button');
+            const originalText = btn.innerText;
+            const assessmentId = form.getAttribute('data-assessment-id');
+            const submissionText = form.querySelector('[name="submission_text"]').value.trim();
+
+            btn.disabled = true;
+            btn.innerText = 'Submitting...';
+
+            try {
+                await apiRequest(`/assessments/${assessmentId}/`, {
+                    method: 'PATCH',
+                    body: {
+                        submission_text: submissionText,
+                        status: 'Completed'
+                    }
+                });
+                alert('Assessment submitted successfully.');
+                window.location.reload();
+            } catch (err) {
+                alert(err.message);
+                btn.disabled = false;
+                btn.innerText = originalText;
+            }
+        });
+    });
+</script>
+{% endblock %}

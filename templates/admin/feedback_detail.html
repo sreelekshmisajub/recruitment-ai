@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Review Feedback | Admin Console{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/dashboard.css">
+<style>
+    .feedback-detail {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+    }
+    .badge-label {
+        font-size: 0.6rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 0.25rem 0.6rem;
+        border-radius: 4px;
+        background: #eef2ff;
+        color: #4338ca;
+        margin-bottom: 0.5rem;
+        display: inline-block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-0">
+    <div class="col-md-3 d-none d-md-block">
+        {% include "components/sidebar_admin.html" %}
+    </div>
+    <div class="col-md-9 p-4">
+        <div class="mb-4 d-flex align-items-center justify-content-between">
+            <div>
+                <a href="/admin-panel/feedback/" class="btn btn-outline-dark btn-sm rounded-pill px-3 mb-2 small fw-bold">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Feedback List
+                </a>
+                <h3 class="fw-bold mb-0">Review Submission</h3>
+                <p class="text-muted small">Managing feedback from {{ feedback.user.username }}.</p>
+            </div>
+            
+            <div class="text-end">
+                <p class="extra-small text-muted mb-1"><i class="far fa-clock me-1"></i> Submitted {{ feedback.created_at|timesince }} ago</p>
+                {% if feedback.is_resolved %}
+                <span class="badge bg-emerald-soft text-success border border-success-subtle px-3 py-2 fw-bold" style="background: #ecfdf5;">RESOLVED</span>
+                {% else %}
+                <span class="badge bg-warning-soft text-warning border border-warning-subtle px-3 py-2 fw-bold" style="background: #fffbeb;">PENDING RESPONSE</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm p-4 h-100">
+                    <div class="badge-label">Original Message</div>
+                    <h5 class="fw-bold text-dark mb-3">{{ feedback.subject }}</h5>
+                    {% if feedback.rating %}
+                    <div class="small mb-3" style="color: #f59e0b;">
+                        {% for _ in "12345" %}
+                            {% if forloop.counter <= feedback.rating %}&#9733;{% else %}&#9734;{% endif %}
+                        {% endfor %}
+                        <span class="text-muted ms-2">{{ feedback.rating }}/5</span>
+                    </div>
+                    {% endif %}
+                    <p class="text-muted small mb-4" style="line-height: 1.6;">{{ feedback.message }}</p>
+                    
+                    <div class="mt-auto pt-4 border-top">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-light rounded-circle text-muted d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                <i class="fas fa-user fa-lg"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0">{{ feedback.user.username }}</h6>
+                                <p class="text-muted extra-small mb-0">{{ feedback.user.email }} | {{ feedback.user.role|title }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm p-4 h-100 border-start border-4 border-primary">
+                    <div class="badge-label">Send Response</div>
+                    <h5 class="fw-bold text-dark mb-4">Official Action</h5>
+                    
+                    {% if feedback.admin_response %}
+                    <div class="bg-light p-3 rounded-3 mb-4 border">
+                        <p class="extra-small fw-bold text-muted text-uppercase mb-2"><i class="fas fa-history me-1"></i> Previous Response</p>
+                        <p class="mb-0 small text-dark opacity-75">{{ feedback.admin_response }}</p>
+                    </div>
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-muted">{% if feedback.admin_response %}Update{% else %}Your{% endif %} Response</label>
+                            <textarea name="admin_response" rows="7" class="form-control rounded-3 border-light bg-light" placeholder="Type your response here..." required></textarea>
+                            <p class="extra-small text-muted mt-2"><i class="fas fa-info-circle me-1 opacity-50"></i>The user will receive a notification immediately upon submission.</p>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-dark w-100 py-3 shadow-lg fw-bold rounded-pill">
+                            <i class="fas fa-check-circle me-2"></i> Submit & Mark Resolved
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

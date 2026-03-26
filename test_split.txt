@@ -1,0 +1,3 @@
+TEST FILE
+LONG LINE: This is a very long line that should not be split but we will see what happens when we write it to a file and then read it back using the view file tool to verify the content.
+END TEST

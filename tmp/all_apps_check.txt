@@ -1,0 +1,552 @@
+--- Application ID 27 ---
+User: Meera_Raj
+Job: python developer
+Status: Rejected
+Score: 85.71
+Rejection Reasons: ['Required education not found in resume: mca']
+Details Summary: {
+  "skills": {
+    "required": [
+      "python"
+    ],
+    "detected": [
+      "Scikit-Learn",
+      "TensorFlow",
+      "Kubernetes",
+      "PostgreSQL",
+      "PyTorch",
+      "MongoDB",
+      "Python",
+      "Pandas",
+      "React",
+      "NumPy",
+      "SQL",
+      "AWS",
+      "NLP",
+      "ML",
+      "Data Science",
+      "leadership",
+      "API"
+    ],
+    "missing": [],
+    "passed": true
+  },
+  "experience": {
+    "required_years": 0,
+    "detected_years": 6,
+    "passed": true
+  },
+  "education": {
+    "required": [
+      "mca"
+    ],
+    "detected": [
+      "Indian Institute of Technology (IIT), Bombay",
+      "PSG College of Technology, Coimbatore (Anna University)",
+      "M.Tech \u2013 Artificial Intelligence & Data Science",
+      "B.E \u2013 Computer Science & Engineering"
+    ],
+    "passed": false
+  },
+  "scoring_version": 2,
+  "score_breakdown": {
+    "required_skills": {
+      "score_ratio": 1.0,
+      "required": [
+        "python"
+      ],
+      "matched": [
+        "python"
+      ],
+      "missing": [],
+      "weight": 45,
+      "weighted_score": 64.29
+    },
+    "preferred_skills": {
+      "score_ratio": 1.0,
+      "required": [
+        "aws"
+      ],
+      "matched": [
+        "aws"
+      ],
+      "missing": [],
+      "weight": 15,
+      "weighted_score": 21.43
+    },
+    "experience": null,
+    "education": {
+      "score_ratio": 0.0,
+      "matched": [],
+      "required": [
+        "mca"
+      ],
+      "missing": [
+        "mca"
+      ],
+      "weight": 10,
+      "weighted_score": 0.0
+    },
+    "jd_context": null
+  },
+  "candidate_skills": [
+    "api",
+    "aws",
+    "data science",
+    "kubernetes",
+    "leadership",
+    "machine learning",
+    "mongodb",
+    "natural language processing",
+    "numpy",
+    "pandas",
+    "postgresql",
+    "python",
+    "pytorch",
+    "react",
+    "scikit-learn",
+    "sql",
+    "tensorflow"
+  ]
+}
+
+--- Application ID 26 ---
+User: theertha
+Job: python developer
+Status: Accepted
+Score: 78.57
+Rejection Reasons: []
+Details Summary: {
+  "skills": {
+    "required": [
+      "python"
+    ],
+    "detected": [
+      "JavaScript",
+      "Python",
+      "Django",
+      "Java",
+      "HTML",
+      "SQL",
+      "CSS",
+      "management"
+    ],
+    "missing": [],
+    "passed": true
+  },
+  "experience": {
+    "required_years": 0,
+    "detected_years": 0,
+    "passed": true
+  },
+  "education": {
+    "required": [
+      "mca"
+    ],
+    "detected": [
+      "Sree Narayana Gurukulam College of Engineering",
+      "Motivated and detail -oriented MCA student with a foundation in programming, database management, and web",
+      "St Bakhita  English  Medium High School",
+      "Govt College Thalassery , Chokli",
+      "Bachelor of Com puter Application s 2021 -2024"
+    ],
+    "passed": true
+  },
+  "scoring_version": 2,
+  "score_breakdown": {
+    "required_skills": {
+      "score_ratio": 1.0,
+      "required": [
+        "python"
+      ],
+      "matched": [
+        "python"
+      ],
+      "missing": [],
+      "weight": 45,
+      "weighted_score": 64.29
+    },
+    "preferred_skills": {
+      "score_ratio": 0.0,
+      "required": [
+        "aws"
+      ],
+      "matched": [],
+      "missing": [
+        "aws"
+      ],
+      "weight": 15,
+      "weighted_score": 0.0
+    },
+    "experience": null,
+    "education": {
+      "score_ratio": 1.0,
+      "matched": [
+        "mca"
+      ],
+      "required": [
+        "mca"
+      ],
+      "missing": [],
+      "weight": 10,
+      "weighted_score": 14.29
+    },
+    "jd_context": null
+  },
+  "candidate_skills": [
+    "css",
+    "django",
+    "html",
+    "java",
+    "javascript",
+    "management",
+    "python",
+    "sql"
+  ]
+}
+
+--- Application ID 23 ---
+User: theertha
+Job: java deeveloper
+Status: Rejected
+Score: 85.71
+Rejection Reasons: ['Required education not found in resume: btech']
+Details Summary: {
+  "skills": {
+    "required": [
+      "java"
+    ],
+    "detected": [
+      "JavaScript",
+      "Python",
+      "Django",
+      "Java",
+      "HTML",
+      "SQL",
+      "CSS",
+      "management"
+    ],
+    "missing": [],
+    "passed": true
+  },
+  "experience": {
+    "required_years": 0,
+    "detected_years": 0,
+    "passed": true
+  },
+  "education": {
+    "required": [
+      "btech"
+    ],
+    "detected": [
+      "Sree Narayana Gurukulam College of Engineering",
+      "Motivated and detail -oriented MCA student with a foundation in programming, database management, and web",
+      "St Bakhita  English  Medium High School",
+      "Govt College Thalassery , Chokli",
+      "Bachelor of Com puter Application s 2021 -2024"
+    ],
+    "passed": false
+  },
+  "scoring_version": 2,
+  "score_breakdown": {
+    "required_skills": {
+      "score_ratio": 1.0,
+      "required": [
+        "java"
+      ],
+      "matched": [
+        "java"
+      ],
+      "missing": [],
+      "weight": 45,
+      "weighted_score": 64.29
+    },
+    "preferred_skills": null,
+    "experience": null,
+    "education": {
+      "score_ratio": 0.0,
+      "matched": [],
+      "required": [
+        "btech"
+      ],
+      "missing": [
+        "btech"
+      ],
+      "weight": 10,
+      "weighted_score": 0.0
+    },
+    "jd_context": {
+      "score_ratio": 1.0,
+      "job_keywords": [
+        "python"
+      ],
+      "matched": [
+        "python"
+      ],
+      "missing": [],
+      "weight": 15,
+      "weighted_score": 21.43
+    }
+  },
+  "candidate_skills": [
+    "css",
+    "django",
+    "html",
+    "java",
+    "javascript",
+    "management",
+    "python",
+    "sql"
+  ]
+}
+
+--- Application ID 21 ---
+User: theertha
+Job: Senior AI Engineer
+Status: Rejected
+Score: 20.83
+Rejection Reasons: ['Missing required skills: Scikit-Learn, spaCy, Machine Learning', 'Experience requirement not met: 0 year(s) found, 3+ required', 'Required education not found in resume: BS, MS, Computer Science']
+Details Summary: {
+  "skills": {
+    "required": [
+      "Python",
+      "Scikit-Learn",
+      "spaCy",
+      "Machine Learning"
+    ],
+    "detected": [
+      "JavaScript",
+      "Python",
+      "Django",
+      "Java",
+      "HTML",
+      "SQL",
+      "CSS",
+      "management"
+    ],
+    "missing": [
+      "Scikit-Learn",
+      "spaCy",
+      "Machine Learning"
+    ],
+    "passed": false
+  },
+  "experience": {
+    "required_years": 3,
+    "detected_years": 0,
+    "passed": false
+  },
+  "education": {
+    "required": [
+      "BS",
+      "MS",
+      "Computer Science"
+    ],
+    "detected": [
+      "Sree Narayana Gurukulam College of Engineering",
+      "Motivated and detail -oriented MCA student with a foundation in programming, database management, and web",
+      "St Bakhita  English  Medium High School",
+      "Govt College Thalassery , Chokli",
+      "Bachelor of Com puter Application s 2021 -2024"
+    ],
+    "passed": false
+  },
+  "scoring_version": 2,
+  "score_breakdown": {
+    "required_skills": {
+      "score_ratio": 0.25,
+      "required": [
+        "machine learning",
+        "python",
+        "scikit-learn",
+        "spacy"
+      ],
+      "matched": [
+        "python"
+      ],
+      "missing": [
+        "machine learning",
+        "scikit-learn",
+        "spacy"
+      ],
+      "weight": 45,
+      "weighted_score": 16.07
+    },
+    "preferred_skills": null,
+    "experience": {
+      "score_ratio": 0.0,
+      "required_years": 3,
+      "detected_years": 0,
+      "weight": 15,
+      "weighted_score": 0.0
+    },
+    "education": {
+      "score_ratio": 0.3333333333333333,
+      "matched": [
+        "computer science"
+      ],
+      "required": [
+        "bs",
+        "ms",
+        "computer science"
+      ],
+      "missing": [
+        "bs",
+        "ms"
+      ],
+      "weight": 10,
+      "weighted_score": 4.76
+    },
+    "jd_context": null
+  },
+  "candidate_skills": [
+    "css",
+    "django",
+    "html",
+    "java",
+    "javascript",
+    "management",
+    "python",
+    "sql"
+  ]
+}
+
+--- Application ID 18 ---
+User: deepika
+Job: python developer
+Status: Rejected
+Score: 80.0
+Rejection Reasons: ['Required education not found in resume: mca']
+Details Summary: {
+  "skills": {
+    "required": [
+      "python"
+    ],
+    "detected": [
+      "PYTHON",
+      "HTML",
+      "CSS",
+      "ML",
+      "JavaScript"
+    ],
+    "missing": [],
+    "passed": true
+  },
+  "experience": {
+    "required_years": 0,
+    "detected_years": 0,
+    "passed": true
+  },
+  "education": {
+    "required": [
+      "mca"
+    ],
+    "detected": [
+      "AmalCollegeOfAdvanced Studies",
+      "Gurukulam College Of Engineering Kolenchery,",
+      "Kadayiruppu, Ernakulam(KTU  University)",
+      "Malappuram(CalicutUniversity) (OCTOBER 2024 - PURSUING) Sree Narayana",
+      "MASTER OF COMPUTER APPLICATION"
+    ],
+    "passed": false
+  }
+}
+
+--- Application ID 17 ---
+User: deepika_k_p
+Job: Senior AI Engineer
+Status: Rejected
+Score: 30.0
+Rejection Reasons: ['Missing required skills: Scikit-Learn, spaCy', 'Experience requirement not met: 0 year(s) found, 3+ required', 'Required education not found in resume: BS, MS, Computer Science']
+Details Summary: {
+  "skills": {
+    "required": [
+      "Python",
+      "Scikit-Learn",
+      "spaCy",
+      "Machine Learning"
+    ],
+    "detected": [
+      "PYTHON",
+      "HTML",
+      "CSS",
+      "ML",
+      "JavaScript"
+    ],
+    "missing": [
+      "Scikit-Learn",
+      "spaCy"
+    ],
+    "passed": false
+  },
+  "experience": {
+    "required_years": 3,
+    "detected_years": 0,
+    "passed": false
+  },
+  "education": {
+    "required": [
+      "BS",
+      "MS",
+      "Computer Science"
+    ],
+    "detected": [
+      "MASTER OF COMPUTER APPLICATION",
+      "AmalCollegeOfAdvanced Studies",
+      "Kadayiruppu, Ernakulam(KTU  University)",
+      "Gurukulam College Of Engineering Kolenchery,",
+      "Malappuram(CalicutUniversity) (OCTOBER 2024 - PURSUING) Sree Narayana"
+    ],
+    "passed": false
+  }
+}
+
+--- Application ID 16 ---
+User: deepika_k_p
+Job: python developer
+Status: Rejected
+Score: 80.0
+Rejection Reasons: ['Required education not found in resume: mca']
+Details Summary: {
+  "skills": {
+    "required": [
+      "python"
+    ],
+    "detected": [
+      "PYTHON",
+      "HTML",
+      "CSS",
+      "ML",
+      "JavaScript"
+    ],
+    "missing": [],
+    "passed": true
+  },
+  "experience": {
+    "required_years": 0,
+    "detected_years": 0,
+    "passed": true
+  },
+  "education": {
+    "required": [
+      "mca"
+    ],
+    "detected": [
+      "MASTER OF COMPUTER APPLICATION",
+      "AmalCollegeOfAdvanced Studies",
+      "Kadayiruppu, Ernakulam(KTU  University)",
+      "Gurukulam College Of Engineering Kolenchery,",
+      "Malappuram(CalicutUniversity) (OCTOBER 2024 - PURSUING) Sree Narayana"
+    ],
+    "passed": false
+  }
+}
+
+--- Application ID 1 ---
+User: amal
+Job: Senior AI Engineer
+Status: In-Process
+Score: 9.0
+Rejection Reasons: []
+Details Summary: {}
+

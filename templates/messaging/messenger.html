@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Messages | IntelliRecruit AI{% endblock %}
+
+{% block extra_css %}
+{% if user.role == 'candidate' %}
+<link rel="stylesheet" href="{% static 'css/candidate_premium.css' %}">
+{% else %}
+<link rel="stylesheet" href="{% static 'css/recruiter_premium.css' %}">
+{% endif %}
+<style>
+    .messenger-vault {
+        height: calc(100vh - 140px);
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1px solid var(--candidate-border, #e2e8f0);
+        display: flex;
+        margin-bottom: 2rem;
+    }
+    .thread-list-node {
+        width: 350px;
+        border-right: 1px solid var(--candidate-border, #e2e8f0);
+        display: flex;
+        flex-direction: column;
+        background: white;
+    }
+    .chat-space-node {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        background: #f8fafc;
+    }
+    .thread-item-card {
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid rgba(0,0,0,0.03);
+        cursor: pointer;
+        transition: all 0.25s ease;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        position: relative;
+    }
+    .thread-item-card:hover { background: #f1f5f9; }
+    .thread-item-card.active { background: #eff6ff; }
+    .thread-item-card.active::before {
+        content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #0ea5e9;
+    }
+    .avatar-node {
+        width: 48px; height: 48px; border-radius: 14px;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 1rem; color: white;
+        background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+        flex-shrink: 0;
+    }
+    .avatar-node.recruiter-node { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+    .avatar-node.candidate-node { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+    
+    .chat-body-vault {
+        flex-grow: 1; overflow-y: auto; padding: 2rem;
+        display: flex; flex-direction: column; gap: 1rem;
+    }
+    .msg-bubble-node {
+        max-width: 75%; padding: 1rem 1.25rem; border-radius: 20px;
+        font-size: 0.9rem; line-height: 1.6; position: relative;
+    }
+    .msg-node-sent {
+        background: #0ea5e9; color: white; align-self: flex-end;
+        border-bottom-right-radius: 4px; box-shadow: 0 4px 15px rgba(14, 165, 233, 0.2);
+    }
+    .msg-node-received {
+        background: white; color: #1e293b; align-self: flex-start;
+        border-bottom-left-radius: 4px; border: 1px solid #e2e8f0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-0 h-100">
+    <div class="col-md-3 d-none d-md-block h-100">
+        {% if user.role == 'candidate' %}
+            {% include "components/sidebar_candidate.html" %}
+        {% else %}
+            {% include "components/sidebar_recruiter.html" %}
+        {% endif %}
+    </div>
+
+    <div class="col-md-9 p-lg-5 p-4">
+        <header class="page-header mb-4 fade-in-up">
+            <h2 class="fw-800 text-dark">Messages</h2>
+            <p class="text-muted small">Send direct messages between candidates and recruiters.</p>
+        </header>
+
+        <div class="messenger-vault shadow-lg fade-in-up" style="animation-delay: 0.1s;">
+            <!-- Threads -->
+            <div class="thread-list-node">
+                <div class="p-4 border-bottom bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="fw-800 text-dark mb-0">Conversations</h5>
+                    <div class="badge bg-light text-muted border px-2 py-1 extra-small fw-800">Active</div>
+                </div>
+                
+                <div class="p-3">
+                    <input type="text" class="form-control rounded-pill border-light bg-light small p-2 px-3 mb-3" placeholder="Search conversations..." onkeyup="filterThreads(this.value)">
+                </div>
+
+                <div class="flex-grow-1 overflow-auto">
+                    {% for convo in conversations %}
+                    <a href="{% url 'messaging:chat_detail' convo.id %}" class="text-decoration-none">
+                        <div class="thread-item-card {% if convo.id == active_conversation_id %}active{% endif %}">
+                            <div class="avatar-node {% if convo.other_user.role == 'recruiter' %}recruiter-node{% else %}candidate-node{% endif %}">
+                                {{ convo.other_user.username|first|upper }}
+                            </div>
+                            <div class="flex-grow-1 min-width-0">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <div class="fw-800 text-dark small">{{ convo.other_user.username }}</div>
+                                    <div class="tiny text-muted">{{ convo.last_message.created_at|date:"h:i" }}</div>
+                                </div>
+                                <div class="extra-small text-muted text-truncate">{{ convo.last_message.text|default:"No messages yet." }}</div>
+                            </div>
+                            {% if convo.unread_count %}
+                            <span class="badge bg-primary rounded-circle p-1" style="width: 8px; height: 8px;"></span>
+                            {% endif %}
+                        </div>
+                    </a>
+                    {% empty %}
+                    <div class="p-5 text-center opacity-25">
+                        <i class="fas fa-comment-slash fa-3x mb-3"></i>
+                        <p class="small fw-800">NO CONVERSATIONS FOUND</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Directory -->
+                {% if contacts %}
+                <div class="border-top bg-light p-3">
+                    <div class="extra-small fw-800 text-muted mb-3 text-uppercase">Available Contacts</div>
+                    <div class="overflow-auto" style="max-height: 200px;">
+                        {% for contact in contacts %}
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-node" style="width: 32px; height: 32px; font-size: 0.8rem;">{{ contact.username|first|upper }}</div>
+                                <div class="fw-bold small text-dark">{{ contact.username }}</div>
+                            </div>
+                            <button class="btn btn-outline-primary btn-sm rounded-pill extra-small px-3 fw-bold" onclick="launchSignal({{ contact.id }})">
+                                {% if contact.existing_conversation %}Open{% else %}Message{% endif %}
+                            </button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Space -->
+            <div class="chat-space-node">
+                {% block chat_window %}
+                <div class="d-flex flex-column align-items-center justify-content-center h-100 text-center p-5 opacity-50">
+                    <i class="fas fa-paper-plane fa-4x text-primary mb-4 opacity-25"></i>
+                    <h5 class="fw-800 text-dark">Select a Conversation</h5>
+                    <p class="extra-small text-muted">Choose an existing conversation or start a new message from the left panel.</p>
+                </div>
+                {% endblock %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    function getMessengerCsrfToken() {
+        const cookies = document.cookie ? document.cookie.split(';') : [];
+        for (const rawCookie of cookies) {
+            const cookie = rawCookie.trim();
+            if (cookie.startsWith('csrftoken=')) {
+                return decodeURIComponent(cookie.substring('csrftoken='.length));
+            }
+        }
+        return '';
+    }
+
+    async function messengerRequest(url, options = {}) {
+        if (typeof window.requestJson === 'function') {
+            return window.requestJson(url, options);
+        }
+
+        const requestOptions = { ...options };
+        const headers = {
+            Accept: 'application/json',
+            'X-CSRFToken': getMessengerCsrfToken(),
+            ...(requestOptions.headers || {})
+        };
+
+        if (requestOptions.body && !(requestOptions.body instanceof FormData)) {
+            headers['Content-Type'] = 'application/json';
+            requestOptions.body = JSON.stringify(requestOptions.body);
+        }
+
+        const response = await fetch(url, {
+            ...requestOptions,
+            headers
+        });
+        const payload = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(
+                payload.detail || payload.error || payload.reason || 'Request failed'
+            );
+        }
+
+        return payload;
+    }
+
+    function filterThreads(q) {
+        const items = document.querySelectorAll('.thread-item-card');
+        q = q.toLowerCase();
+        items.forEach(i => {
+            const txt = i.innerText.toLowerCase();
+            i.parentElement.style.display = txt.includes(q) ? 'block' : 'none';
+        });
+    }
+
+    async function launchSignal(uid) {
+        try {
+            const data = await messengerRequest(`/messenger/api/start/${uid}/`, {
+                method: 'POST',
+                body: {}
+            });
+            if (data.convo_id) window.location.href = `/messenger/chat/${data.convo_id}/`;
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    window.filterThreads = filterThreads;
+    window.launchSignal = launchSignal;
+    window.messengerRequest = messengerRequest;
+</script>
+{% endblock %}
+{% endblock %}

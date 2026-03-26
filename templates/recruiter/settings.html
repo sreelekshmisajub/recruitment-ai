@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Recruiter Settings | IntelliRecruit AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/recruiter_premium.css">
+{% endblock %}
+
+{% block content %}
+<div class="row g-0">
+    <div class="col-md-3 d-none d-md-block">
+        {% include "components/sidebar_recruiter.html" %}
+    </div>
+    <div class="col-md-9 p-4">
+        <div class="dash-header fade-in-up">
+            <h3 class="fw-bold mb-1">Recruiter Settings</h3>
+            <p class="mb-0 opacity-75 small">Manage your account security and recruiter profile details.</p>
+        </div>
+
+        <div class="row g-4 fade-in-up" style="animation-delay: 0.1s;">
+            <div class="col-lg-7">
+                <div class="glass-card p-4 mb-4">
+                    <h6 class="fw-800 text-primary text-uppercase small mb-4"><i class="fas fa-shield-alt me-2"></i>Change Password</h6>
+                    <form id="change-password-form">
+                        <div class="mb-4">
+                            <label class="form-label extra-small fw-bold">Current Password</label>
+                            <input type="password" id="old-password" class="form-control rounded-pill px-3 py-2" required placeholder="Enter current password">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label extra-small fw-bold">New Password</label>
+                            <input type="password" id="new-password" class="form-control rounded-pill px-3 py-2" required placeholder="Min 8 characters with letters, numbers, and symbols">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label extra-small fw-bold">Confirm New Password</label>
+                            <input type="password" id="confirm-password" class="form-control rounded-pill px-3 py-2" required placeholder="Repeat new password">
+                        </div>
+                        <button type="submit" id="save-password-btn" class="btn btn-premium rounded-pill px-5 shadow-sm">Save Password</button>
+                    </form>
+                </div>
+
+                <div class="glass-card p-4 border-start border-4 border-danger">
+                    <h6 class="fw-800 text-danger text-uppercase small mb-2">Deactivate Account</h6>
+                    <p class="text-muted extra-small mb-4">This disables your recruiter account and logs you out immediately.</p>
+                    <button type="button" id="deactivate-btn" class="btn btn-outline-danger btn-sm rounded-pill px-4">Deactivate Account</button>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="glass-card p-4 mb-4 text-white" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+                    <h6 class="fw-bold mb-2">Recruiter Profile</h6>
+                    <p class="extra-small mb-4 opacity-75">Update your recruiter profile, company details, and contact information.</p>
+                    <a href="/recruiter/profile/" class="btn btn-light btn-sm w-100 rounded-pill fw-bold">Open Profile</a>
+                </div>
+
+                <div class="glass-card p-4">
+                    <h6 class="fw-800 text-muted text-uppercase small mb-4">Account Summary</h6>
+                    <div class="d-grid gap-3">
+                        <div class="border rounded-4 p-3 bg-light">
+                            <div class="extra-small text-muted text-uppercase fw-bold mb-1">Recruiter ID</div>
+                            <div class="small fw-bold text-dark">{{ profile.recruiter_uid|default:"Not assigned" }}</div>
+                        </div>
+                        <div class="border rounded-4 p-3 bg-light">
+                            <div class="extra-small text-muted text-uppercase fw-bold mb-1">Company</div>
+                            <div class="small fw-bold text-dark">{{ profile.company_name|default:"Not set" }}</div>
+                        </div>
+                        <div class="border rounded-4 p-3 bg-light">
+                            <div class="extra-small text-muted text-uppercase fw-bold mb-1">Jobs Posted</div>
+                            <div class="small fw-bold text-dark">{{ total_jobs }}</div>
+                        </div>
+                        <div class="border rounded-4 p-3 bg-light">
+                            <div class="extra-small text-muted text-uppercase fw-bold mb-1">Applications Received</div>
+                            <div class="small fw-bold text-dark">{{ total_applications }}</div>
+                        </div>
+                        <div class="border rounded-4 p-3 bg-light">
+                            <div class="extra-small text-muted text-uppercase fw-bold mb-1">Unread Notifications</div>
+                            <div class="small fw-bold text-dark">{{ unread_notifications_count }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('change-password-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const old_password = document.getElementById('old-password').value;
+        const new_password = document.getElementById('new-password').value;
+        const confirm_password = document.getElementById('confirm-password').value;
+
+        if (new_password !== confirm_password) {
+            alert('New passwords do not match.');
+            return;
+        }
+
+        const btn = document.getElementById('save-password-btn');
+        btn.disabled = true;
+        btn.innerText = 'Saving...';
+
+        try {
+            await apiRequest('/users/change-password/', { method: 'POST', body: { old_password, new_password } });
+            alert('Password updated successfully.');
+            location.reload();
+        } catch (err) {
+            alert(err.message);
+            btn.disabled = false;
+            btn.innerText = 'Save Password';
+        }
+    });
+
+    document.getElementById('deactivate-btn').addEventListener('click', async () => {
+        if (!confirm('Deactivate this recruiter account now?')) {
+            return;
+        }
+
+        try {
+            await apiRequest('/users/deactivate/', { method: 'POST' });
+            localStorage.removeItem('user');
+            window.location.href = '/';
+        } catch (err) {
+            alert(err.message);
+        }
+    });
+</script>
+{% endblock %}

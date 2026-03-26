@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Recruiter Notifications | IntelliRecruit AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/recruiter_premium.css">
+{% endblock %}
+
+{% block content %}
+<div class="row g-0">
+    <div class="col-md-3 d-none d-md-block">
+        {% include "components/sidebar_recruiter.html" %}
+    </div>
+    <div class="col-md-9 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 fade-in-up">
+            <div>
+                <h3 class="fw-bold mb-1">Recruiter Notifications</h3>
+                <p class="text-muted small mb-0">Review the full notification history for your recruiter account.</p>
+            </div>
+        </div>
+
+        <div class="glass-card p-4 fade-in-up" style="animation-delay: 0.1s;">
+            {% if notifications %}
+                <div class="d-flex flex-column gap-3">
+                    {% for notification in notifications %}
+                        <div class="fade-in-up p-3 border-start border-primary border-4 rounded-3 bg-white shadow-sm">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="fw-bold mb-0 text-primary">{{ notification.title }}</h6>
+                                <span class="badge border bg-light text-muted extra-small"><i class="far fa-clock me-1"></i>{{ notification.created_at|timesince }} ago</span>
+                            </div>
+                            <p class="text-muted small mb-0">{{ notification.message }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="opacity-25 mb-4">
+                        <i class="fas fa-bell-slash fa-4x"></i>
+                    </div>
+                    <h5 class="text-muted">No notifications yet.</h5>
+                    <p class="text-muted small">New applications, status changes, and account updates will appear here.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,418 @@
+{% extends "base.html" %}
+{% block title %}Assessments Dashboard | Recruiter{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --recruit-primary: #6366f1;
+        --recruit-success: #10b981;
+        --recruit-warning: #f59e0b;
+        --recruit-bg: #f8fafc;
+        --card-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    }
+    
+    .stats-card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: var(--card-shadow);
+        border: 1px solid #e2e8f0;
+        transition: transform 0.2s;
+    }
+    
+    .stats-card:hover { transform: translateY(-5px); }
+    
+    .stats-value { font-size: 2rem; font-weight: 700; color: #1e293b; }
+    .stats-label { color: #64748b; font-size: 0.875rem; font-weight: 500; }
+    
+    .category-tab {
+        padding: 10px 20px;
+        border-radius: 10px;
+        color: #475569;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 1px solid #e2e8f0;
+        background: white;
+    }
+    
+    .category-tab.active {
+        background: var(--recruit-primary);
+        color: white;
+        border-color: var(--recruit-primary);
+    }
+    
+    .assessment-card {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: var(--card-shadow);
+        border: 1px solid #e2e8f0;
+    }
+    
+    .badge-status {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .badge-live { background: #dcfce7; color: #15803d; }
+    .badge-draft { background: #fef3c7; color: #92400e; }
+    
+    .progress-bar-custom {
+        height: 6px;
+        background: #e2e8f0;
+        border-radius: 3px;
+        overflow: hidden;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: var(--recruit-primary);
+    }
+
+    #createAssessmentModal .modal-content { border-radius: 20px; }
+    .question-block {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 16px;
+        background: #f1f5f9;
+        position: relative;
+    }
+    .remove-question {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        color: #ef4444;
+        cursor: pointer;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-0">
+    <div class="col-md-3 d-none d-md-block">
+        {% include "components/sidebar_recruiter.html" %}
+    </div>
+    <div class="col-md-9 p-lg-5 p-4" style="background: var(--recruit-bg); min-height: 100vh;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold m-0">Assessments</h2>
+            <button class="btn btn-primary rounded-pill px-4 shadow" data-bs-toggle="modal" data-bs-target="#createAssessmentModal">
+                <i class="fas fa-plus me-2"></i>Create Assessment
+            </button>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-label">Total Assessments</div>
+                    <div class="stats-value">{{ total_assessments }}</div>
+                    <div class="text-success small mt-2">Active now</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-label">Candidates Tested</div>
+                    <div class="stats-value">{{ candidates_tested }}</div>
+                    <div class="text-muted small mt-2">Unique individuals</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-label">Avg Score</div>
+                    <div class="stats-value">{{ avg_score }}%</div>
+                    <div class="text-primary small mt-2">+3% vs last week</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-label">Pass Rate</div>
+                    <div class="stats-value">{{ pass_rate }}%</div>
+                    <div class="text-muted small mt-2">Selected candidates</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Tabs -->
+        <div class="d-flex gap-3 mb-4 overflow-auto pb-2">
+            <div class="category-tab active" data-category="all">All</div>
+            <div class="category-tab" data-category="aptitude">Aptitude</div>
+            <div class="category-tab" data-category="communication">Communication</div>
+            <div class="category-tab" data-category="technical">Technical</div>
+            <div class="category-tab" data-category="hr">HR Round</div>
+        </div>
+
+        <!-- Assessment List -->
+        <div class="row g-4 d-flex align-items-stretch" id="assessmentList">
+            {% for a in assessments %}
+            <div class="col-md-4 assessment-item" data-category="{{ a.category }}">
+                <div class="assessment-card h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="badge rounded-pill bg-light text-primary text-capitalize">{{ a.category }}</span>
+                        <span class="badge-status {% if a.status == 'live' %}badge-live{% else %}badge-draft{% endif %} text-capitalize">{{ a.status }}</span>
+                    </div>
+                    <h5 class="fw-bold mb-3">{{ a.title }}</h5>
+                    <div class="text-muted small mb-3">
+                        <div class="mb-1"><i class="far fa-file-alt me-2"></i>{{ a.questions.count }} MCQs</div>
+                        <div class="mb-1"><i class="far fa-clock me-2"></i>{{ a.duration_minutes }} min</div>
+                        <div><i class="fas fa-bullseye me-2"></i>Cutoff: {{ a.pass_cutoff_percent }}%</div>
+                    </div>
+                    
+                    <div class="mt-auto">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Progress</span>
+                            <span>{{ a.attempts.count }} attempted</span>
+                        </div>
+                        <div class="progress-bar-custom">
+                            <div class="progress-fill" style="width: 60%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <img src="https://cdni.iconscout.com/illustration/premium/thumb/no-data-found-8867280-7223916.png" height="200" alt="No data">
+                <p class="text-muted mt-3">No assessments found. Create your first one!</p>
+            {% endfor %}
+        </div>
+        <!-- Recent Results -->
+        <h4 class="fw-bold mb-4 mt-5">Recent Candidate Results</h4>
+        <div class="table-responsive bg-white rounded-4 shadow-sm p-3">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Candidate</th>
+                        <th>Assessment</th>
+                        <th>Score</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for res in recent_results %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold">{{ res.candidate.username }}</div>
+                            <div class="extra-small text-muted">{{ res.candidate.email }}</div>
+                        </td>
+                        <td>{{ res.assessment.title }}</td>
+                        <td>{{ res.score_percent }}%</td>
+                        <td>
+                            {% if res.is_passed %}
+                            <span class="badge bg-success rounded-pill px-3">PASSED</span>
+                            {% else %}
+                            <span class="badge bg-danger rounded-pill px-3">FAILED</span>
+                            {% endif %}
+                        </td>
+                        <td class="small text-muted">{{ res.submitted_at|date:"M d, Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">No completed attempts yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Create Assessment Modal -->
+<div class="modal fade" id="createAssessmentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Create New Assessment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="assessmentForm">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Assessment Title</label>
+                            <input type="text" class="form-control rounded-pill" id="m_title" placeholder="e.g. Python Advanced Quiz" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Job Post</label>
+                            <select id="m_job" class="form-select rounded-pill" required>
+                                {% for job in jobs %}
+                                <option value="{{ job.id }}">{{ job.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Category</label>
+                            <select id="m_category" class="form-select rounded-pill">
+                                <option value="aptitude">Aptitude</option>
+                                <option value="communication">Communication</option>
+                                <option value="technical">Technical</option>
+                                <option value="hr">HR Round</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Duration (min)</label>
+                            <input type="number" class="form-control rounded-pill" id="m_duration" value="30">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Pass Cutoff (%)</label>
+                            <input type="number" class="form-control rounded-pill" id="m_cutoff" value="50">
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold m-0">Questions</h6>
+                        <div class="d-flex gap-2">
+                             <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3" id="aiGenerateBtn">
+                                <i class="fas fa-robot me-1"></i>AI Generate
+                            </button>
+                             <button type="button" class="btn btn-dark btn-sm rounded-pill px-3" id="addQuestionBtn">
+                                <i class="fas fa-plus me-1"></i>Add MCQ
+                             </button>
+                        </div>
+                    </div>
+
+                    <div id="questionsContainer">
+                        <!-- Questions will be added here -->
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill py-3 mt-3 shadow">Create & Launch Assessment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Category Filtering
+    document.querySelectorAll('.category-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelector('.category-tab.active').classList.remove('active');
+            tab.classList.add('active');
+            const category = tab.dataset.category;
+            document.querySelectorAll('.assessment-item').forEach(item => {
+                if(category === 'all' || item.dataset.category === category) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+    });
+
+    let questionCount = 0;
+    const addQuestion = (data = null) => {
+        questionCount++;
+        const html = `
+            <div class="question-block" id="q_${questionCount}">
+                <i class="fas fa-times remove-question" onclick="document.getElementById('q_${questionCount}').remove()"></i>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Question ${questionCount}</label>
+                    <textarea class="form-control rounded-3" placeholder="Enter question text" required>${data?.text || ''}</textarea>
+                </div>
+                <div class="row g-2">
+                    <div class="col-md-6 mb-2">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white">A</span>
+                            <input type="text" class="form-control" placeholder="Option A" value="${data?.option_a || ''}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white">B</span>
+                            <input type="text" class="form-control" placeholder="Option B" value="${data?.option_b || ''}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white">C</span>
+                            <input type="text" class="form-control" placeholder="Option C" value="${data?.option_c || ''}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white">D</span>
+                            <input type="text" class="form-control" placeholder="Option D" value="${data?.option_d || ''}" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-2 text-end">
+                    <select class="form-select form-select-sm d-inline-block w-auto rounded-pill" required>
+                        <option value="">Set Correct Answer</option>
+                        <option value="A" ${data?.correct_option === 'A' ? 'selected' : ''}>A</option>
+                        <option value="B" ${data?.correct_option === 'B' ? 'selected' : ''}>B</option>
+                        <option value="C" ${data?.correct_option === 'C' ? 'selected' : ''}>C</option>
+                        <option value="D" ${data?.correct_option === 'D' ? 'selected' : ''}>D</option>
+                    </select>
+                </div>
+            </div>
+        `;
+        document.getElementById('questionsContainer').insertAdjacentHTML('beforeend', html);
+    };
+
+    document.getElementById('addQuestionBtn').onclick = () => addQuestion();
+
+    // AI Generate Simulation
+    document.getElementById('aiGenerateBtn').onclick = async () => {
+        const title = document.getElementById('m_title').value;
+        const category = document.getElementById('m_category').value;
+        if(!title) { alert('Please enter a title first'); return; }
+        
+        try {
+            const resp = await fetch('{% url "assessment-ai-generate" %}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                body: JSON.stringify({ topic: title, category: category })
+            });
+            const data = await resp.json();
+            data.questions.forEach(q => addQuestion(q));
+        } catch(e) { alert('AI Generation failed'); }
+    }
+
+    // Form Submission
+    document.getElementById('assessmentForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const questions = [];
+        document.querySelectorAll('.question-block').forEach(block => {
+            const inputs = block.querySelectorAll('input');
+            const textarea = block.querySelector('textarea');
+            const select = block.querySelector('select');
+            questions.push({
+                text: textarea.value,
+                option_a: inputs[0].value,
+                option_b: inputs[1].value,
+                option_c: inputs[2].value,
+                option_d: inputs[3].value,
+                correct_option: select.value
+            });
+        });
+
+        if(questions.length === 0) { alert('Add at least one question'); return; }
+
+        const payload = {
+            job_id: document.getElementById('m_job').value,
+            title: document.getElementById('m_title').value,
+            category: document.getElementById('m_category').value,
+            duration_minutes: document.getElementById('m_duration').value,
+            pass_cutoff_percent: document.getElementById('m_cutoff').value,
+            questions: questions
+        };
+
+        try {
+            const resp = await fetch('{% url "assessment-create-ajax" %}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                body: JSON.stringify(payload)
+            });
+            const data = await resp.json();
+            if(data.status === 'success') {
+                location.reload();
+            } else {
+                alert(data.message);
+            }
+        } catch(e) { alert('Creation failed'); }
+    };
+</script>
+{% endblock %}

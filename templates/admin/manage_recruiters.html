@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Recruiter Network | Admin Console{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/dashboard.css">
+<style>
+    .recruiter-network-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        border: 1px solid #f1f5f9;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .recruiter-network-card:hover { border-color: #0ea5e9; transform: translateY(-3px); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-0">
+    <div class="col-md-3 d-none d-md-block h-100">
+        {% include "components/sidebar_admin.html" %}
+    </div>
+    <div class="col-md-9 p-4 p-lg-5">
+        <div class="mb-5 d-flex justify-content-between align-items-center animate-up">
+            <div>
+                <h3 class="fw-800 text-dark mb-1">Recruiter Network</h3>
+                <p class="text-muted small mb-0">Management of recruitment entities and their job broadcast status.</p>
+            </div>
+            <div class="d-flex gap-3">
+                <span class="badge bg-white text-dark shadow-sm px-4 py-2 border rounded-pill d-flex align-items-center gap-2 fw-700" style="font-size: 0.75rem;"><i class="fas fa-briefcase text-info"></i> {{ recruiters|length }} RECRUITERS</span>
+            </div>
+        </div>
+
+        <div class="row g-4 animate-up" style="animation-delay: 0.1s;">
+            <div class="col-12">
+                <div class="dash-card border-0">
+                    <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="fw-800 mb-0">Network Nodes</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ENTITY / USER</th>
+                                    <th>COMPANY BROADCAST</th>
+                                    <th>BROADCAST POOL</th>
+                                    <th>IDENTITY STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for recruiter in recruiters %}
+                                <tr>
+                                    <td class="py-4">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="profile-avatar bg-info bg-opacity-10 text-info border-0 rounded-circle fw-800" style="width: 44px; height: 44px;">{{ recruiter.username|first|upper }}</div>
+                                            <div>
+                                                <h6 class="fw-800 text-dark mb-1" style="font-size: 0.9rem;">{{ recruiter.username }}</h6>
+                                                <p class="tiny text-muted mb-0 fw-700">{{ recruiter.email }}</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="bg-light p-1 rounded-2 text-info small px-2 border fw-800 text-truncate" style="max-width: 180px;" title="{{ recruiter.recruiter_profile.company_name|default:'Independent Recruiter' }}">{{ recruiter.recruiter_profile.company_name|default:"Independent Recruiter" }}</div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge bg-info-subtle text-info px-3 py-2 rounded-pill fw-800">{{ recruiter.jobs_count }}</span>
+                                            <span class="extra-small text-muted fw-700">JOB NODES</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-emerald-soft text-success px-3 py-2 border rounded-pill fw-800 tiny" style="background: #ecfdf5; border-color: #d1fae5;">ACTIVE PROTOCOL</span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-5 text-muted small">No recruiter nodes identified in the network registry.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

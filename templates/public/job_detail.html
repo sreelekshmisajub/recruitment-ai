@@ -1,0 +1,351 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ job.title }} | IntelliRecruit AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/candidate_premium.css' %}">
+<style>
+    .job-spec-header {
+        background: white;
+        border-radius: 28px;
+        padding: 3rem;
+        border: 1px solid var(--candidate-border);
+        margin-bottom: 2rem;
+    }
+
+    .spec-node {
+        background: #f8fafc;
+        border-radius: 16px;
+        padding: 1.5rem;
+        border: 1px solid #e2e8f0;
+        height: 100%;
+    }
+
+    .sticky-spec-card {
+        position: sticky;
+        top: 2rem;
+        background: white;
+        border-radius: 24px;
+        padding: 2.5rem;
+        border: 1px solid var(--candidate-border);
+    }
+
+    .rich-text-content {
+        line-height: 1.8;
+        color: #475569;
+        font-size: 0.95rem;
+    }
+
+    .rich-text-content h5 {
+        color: var(--candidate-text-dark);
+        font-weight: 800;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+    }
+
+    .company-showcase {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        padding: 1.5rem;
+    }
+
+    .company-showcase img {
+        width: 100%;
+        max-height: 240px;
+        object-fit: cover;
+        border-radius: 18px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .company-gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5 fade-in-up">
+    <div class="job-spec-header shadow-sm mb-5">
+        <div class="row align-items-center g-4">
+            <div class="col-md">
+                <div class="badge badge-premium badge-primary-premium mb-3">Open Job</div>
+                <h1 class="fw-800 text-dark mb-2">{{ job.title }}</h1>
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <span class="text-primary fw-800"><i class="fas fa-building me-2"></i>{{ job.company_name|default:job.recruiter.username }}</span>
+                    <span class="text-muted extra-small fw-600"><i class="fas fa-map-marker-alt me-1"></i> {{ job.location|default:"Remote" }}</span>
+                    <span class="text-muted extra-small fw-600"><i class="far fa-clock me-1"></i> {{ job.employment_type|default:"Full-time" }}</span>
+                </div>
+            </div>
+            <div class="col-md-auto text-md-end">
+                <div class="extra-small text-muted fw-800 mb-1">Posted On</div>
+                <div class="small fw-700 text-dark">{{ job.created_at|date:"M d, Y" }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-5">
+        <div class="col-lg-8">
+            <div class="glass-card p-4 p-md-5 mb-5" style="background: white;">
+                <div class="rich-text-content">
+                    <h5 class="mt-0">Job Description</h5>
+                    <p>{{ job.description|linebreaks }}</p>
+
+                    {% if job.key_responsibilities %}
+                    <h5>Key Responsibilities</h5>
+                    <p>{{ job.key_responsibilities|linebreaks }}</p>
+                    {% endif %}
+
+                    <h5>Required Skills</h5>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        {% for skill in job.required_skills %}
+                        <span class="badge bg-light text-primary fw-800 px-3 py-2 border border-primary-subtle"
+                            style="background: rgba(14, 165, 233, 0.05);">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+
+                    {% if job.preferred_skills %}
+                    <h5>Preferred Skills</h5>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        {% for skill in job.preferred_skills %}
+                        <span class="badge bg-white text-muted fw-bold px-3 py-2 border border-light-subtle">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <h5>Job Details</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="spec-node">
+                                <div class="extra-small text-muted fw-800 mb-1">EXPERIENCE REQUIRED</div>
+                                <div class="fw-700 text-dark">{{ job.min_experience }}+ Years</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="spec-node">
+                                <div class="extra-small text-muted fw-800 mb-1">EDUCATION</div>
+                                <div class="fw-700 text-dark">
+                                    {% for edu in job.required_education %}
+                                    {{ edu }}{% if not forloop.last %}, {% endif %}
+                                    {% empty %}
+                                    Not specified
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% if job.salary_range %}
+                        <div class="col-md-6">
+                            <div class="spec-node">
+                                <div class="extra-small text-muted fw-800 mb-1">SALARY RANGE</div>
+                                <div class="fw-700 text-dark">{{ job.salary_range }}</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if job.application_deadline %}
+                        <div class="col-md-6">
+                            <div class="spec-node">
+                                <div class="extra-small text-muted fw-800 mb-1">APPLICATION DEADLINE</div>
+                                <div class="fw-700 text-danger">{{ job.application_deadline|date:"M d, Y" }}</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if job.benefits %}
+                    <h5>Benefits</h5>
+                    <p>{{ job.benefits|linebreaks }}</p>
+                    {% endif %}
+
+                    {% if job.about_company or job.company_gallery.all or job.company_image %}
+                    <h5>About the Company</h5>
+                    <div class="company-showcase">
+                        {% if job.company_gallery.all or job.company_image %}
+                        <div class="company-gallery mb-4">
+                            {% for gallery_image in job.company_gallery.all %}
+                            <div>
+                                <img src="{{ gallery_image.image.url }}"
+                                    alt="{{ job.company_name|default:job.recruiter.username }} image {{ forloop.counter }}">
+                            </div>
+                            {% empty %}
+                            {% if job.company_image %}
+                            <div>
+                                <img src="{{ job.company_image.url }}"
+                                    alt="{{ job.company_name|default:job.recruiter.username }}">
+                            </div>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <p class="mb-0">{{ job.about_company|default:"Company information will be shared by the
+                            recruiter."|linebreaks }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="sticky-spec-card shadow-lg">
+                <h5 class="fw-800 text-dark mb-4">Application</h5>
+
+                {% if user.is_authenticated %}
+                {% if user.role == "candidate" %}
+                {% if candidate_suitability_score is not None %}
+                <div class="glass-card mb-4 p-4 border-start border-4 {% if candidate_can_apply_by_score %}border-success{% else %}border-warning{% endif %} shadow-none"
+                    style="background: #f8fafc;">
+                    <div class="extra-small fw-800 text-muted mb-2">JOB SUITABILITY SCORE</div>
+                    <div class="d-flex align-items-center gap-3">
+                        <h3
+                            class="fw-800 mb-0 {% if candidate_can_apply_by_score %}text-success{% else %}text-warning{% endif %}">
+                            {{ candidate_suitability_score|floatformat:1 }}%</h3>
+                        <div class="badge {% if candidate_can_apply_by_score %}bg-success-subtle text-success{% else %}bg-warning-subtle text-warning{% endif %} rounded-pill px-3 py-1 fw-bold"
+                            style="font-size: 0.65rem;">
+                            {% if candidate_can_apply_by_score %}Eligible{% else %}Below Threshold{% endif %}
+                        </div>
+                    </div>
+                    {% if candidate_apply_block_message %}
+                    <div class="tiny text-muted mt-2 fw-600"><i class="fas fa-info-circle me-1"></i>{{
+                        candidate_apply_block_message }}</div>
+                    {% endif %}
+                </div>
+                {% elif candidate_apply_block_message %}
+                <div class="glass-card mb-4 p-4 border-start border-4 border-warning shadow-none"
+                    style="background: #fffcf0;">
+                    <div class="tiny text-warning fw-800">Resume Required</div>
+                    <div class="extra-small text-muted mt-1">{{ candidate_apply_block_message }}</div>
+                </div>
+                {% endif %}
+
+                {% if has_applied %}
+                <div class="glass-card mb-4 p-4 border-start border-4 border-success shadow-none bg-success-light"
+                    style="background: #f0fdf4;">
+                    <div class="extra-small fw-800 text-success mb-1">Application Submitted</div>
+                    <p class="extra-small text-muted mb-3">Applied on {{ existing_application.applied_at|date:"M d, Y" }}</p>
+                    <a href="{% url 'candidate-application-status' existing_application.id %}"
+                        class="btn btn-outline-success btn-sm rounded-pill w-100 fw-800">Track Progress</a>
+                </div>
+                {% elif not candidate_can_apply_by_score %}
+                <button class="btn btn-light rounded-pill w-100 py-3 fw-800 text-muted opacity-50 mb-3" disabled><i
+                        class="fas fa-lock me-2"></i>Cannot Apply</button>
+                {% else %}
+                <button class="btn btn-primary rounded-pill w-100 py-3 fw-800 shadow-lg mb-3" data-bs-toggle="modal"
+                    data-bs-target="#applyModal">Apply</button>
+                {% endif %}
+                {% else %}
+                <div class="alert alert-info extra-small border-0 rounded-4">You are currently logged in as a
+                    <strong>Recruiter</strong>. Candidate application actions are not available.
+                </div>
+                {% endif %}
+                {% else %}
+                <div class="text-center">
+                    <p class="extra-small text-muted mb-4">Sign in or create an account to apply for this job.</p>
+                    <div class="d-grid gap-3">
+                        <a href="/login/" class="btn btn-primary rounded-pill w-100 py-3 fw-800 shadow-lg">Log In to
+                            Apply</a>
+                        <div class="d-flex align-items-center gap-2 my-2">
+                            <hr class="flex-grow-1 opacity-25">
+                            <span class="extra-small text-muted fw-800">OR</span>
+                            <hr class="flex-grow-1 opacity-25">
+                        </div>
+                        <a href="/register/" class="btn btn-outline-dark rounded-pill w-100 py-3 fw-800">Create
+                            Account</a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="mt-4 pt-4 border-top">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="extra-small text-muted fw-600">Share Job</span>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-light btn-sm rounded-circle"><i
+                                    class="fab fa-linkedin-in text-primary"></i></button>
+                            <button class="btn btn-light btn-sm rounded-circle"><i
+                                    class="fab fa-twitter text-info"></i></button>
+                            <button class="btn btn-light btn-sm rounded-circle"><i
+                                    class="fas fa-link text-muted"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if user.is_authenticated and user.role == "candidate" and not has_applied %}
+<div class="modal fade" id="applyModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-5 shadow-lg">
+            <div class="modal-header border-0 p-4 pb-0">
+                <h5 class="fw-800 text-dark">Submit Application</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="apply-form">
+                <div class="modal-body p-4">
+                    <div class="extra-small text-muted fw-800 mb-4 text-uppercase">Applying to <span class="text-primary">{{ job.company_name|default:job.recruiter.username }}</span></div>
+
+                    {% if profile_resume_available %}
+                    <div class="glass-card mb-4 p-3 border-info-subtle shadow-none bg-info-light"
+                        style="background: #f0f9ff; border: 1px dashed #0ea5e9;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="text-primary"><i class="fas fa-file-pdf fa-lg"></i></div>
+                            <div>
+                                <div class="extra-small fw-800 text-dark">Profile Resume</div>
+                                <div class="tiny text-muted">{{ profile_resume_name }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="extra-small fw-800 text-muted text-uppercase mb-2">Upload Different Resume
+                            (Optional)</label>
+                        <input type="file" id="resume" class="form-control rounded-4 bg-light border-0 p-3 small"
+                            accept=".pdf,.doc,.docx,.txt">
+                        <div class="tiny text-muted mt-2">If left empty, your saved profile resume will be used.</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="submit" class="btn btn-primary rounded-pill w-100 py-3 fw-800 shadow-lg">Submit
+                        Application</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    if (document.getElementById("apply-form")) {
+        document.getElementById("apply-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const file = document.getElementById("resume").files[0];
+            const formData = new FormData();
+            if (file) {
+                formData.append("resume", file);
+            }
+            formData.append("job", "{{ job.id }}");
+            const btn = e.target.querySelector("button");
+            const originalText = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = "Submitting...";
+            try {
+                await apiRequest('/jobs/applications/', {
+                    method: 'POST',
+                    body: formData
+                });
+                alert("Application submitted successfully.");
+                window.location.href = "/candidate/dashboard/";
+            } catch (err) {
+                alert(err.message);
+                btn.disabled = false;
+                btn.innerText = originalText;
+            }
+        });
+    }
+</script>
+{% endblock %}

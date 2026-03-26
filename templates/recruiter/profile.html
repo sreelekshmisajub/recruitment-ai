@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+
+{% block title %}Recruiter Profile | IntelliRecruit AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/recruiter_premium.css">
+{% endblock %}
+
+{% block content %}
+<div class="row g-0">
+    <div class="col-md-3 d-none d-md-block">
+        {% include "components/sidebar_recruiter.html" %}
+    </div>
+    <div class="col-md-9 p-4">
+        <div class="dash-header fade-in-up">
+            <h3 class="fw-bold mb-1">Recruiter Profile</h3>
+            <p class="mb-0 opacity-75 small">Manage the recruiter details candidates see across the platform.</p>
+        </div>
+
+        <div class="glass-card p-5 fade-in-up" style="animation-delay: 0.1s; max-width: 900px;">
+            <div id="recruiter-profile-status" class="alert alert-success d-none mb-4" role="alert"></div>
+
+            <div class="row align-items-center mb-5 pb-4 border-bottom">
+                <div class="col-auto">
+                    <div class="position-relative">
+                        {% if profile.profile_photo %}
+                        <img src="{{ profile.profile_photo.url }}"
+                             id="profile-photo-preview"
+                             class="rounded-circle border border-4 border-white shadow-lg"
+                             style="width: 120px; height: 120px; object-fit: cover; background: #f8f9fa;">
+                        {% else %}
+                        <div id="profile-photo-preview"
+                             class="rounded-circle border border-4 border-white shadow-lg d-flex align-items-center justify-content-center bg-light text-primary fw-800"
+                             style="width: 120px; height: 120px; font-size: 2rem;">{{ user.username|first|upper }}</div>
+                        {% endif %}
+                        <label for="profile-photo-input" class="btn btn-primary rounded-circle position-absolute bottom-0 end-0 p-2 shadow" style="cursor: pointer; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-camera"></i>
+                        </label>
+                        <input type="file" id="profile-photo-input" class="d-none" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+                    </div>
+                </div>
+                <div class="col ms-md-3">
+                    <h4 class="fw-bold mb-1">{{ user.username }}</h4>
+                    <p class="text-muted mb-2">{{ profile.designation|default:'Recruiter' }} at <span class="text-primary fw-600">{{ profile.company_name|default:'Not set' }}</span></p>
+                    <div class="d-flex gap-2">
+                        <span class="badge badge-premium badge-primary-premium"><i class="fas fa-user-tie me-1"></i>Recruiter Account</span>
+                        <span class="badge badge-premium badge-success-premium">ID: {{ profile.recruiter_uid|default:"Pending" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <form id="recruiter-profile-form" novalidate>
+                {% csrf_token %}
+                
+                <div class="row g-4">
+                    <div class="col-12"><h6 class="fw-800 text-muted text-uppercase small">Contact Details</h6></div>
+                    <div class="col-md-6">
+                        <label class="form-label extra-small fw-bold text-uppercase">Name</label>
+                        <input type="text" id="recruiter-username" class="form-control rounded-pill px-3 py-2" value="{{ user.username }}" required minlength="3" maxlength="150" autocomplete="name">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label extra-small fw-bold text-uppercase">Phone Number</label>
+                        <input type="text" id="recruiter-phone" class="form-control rounded-pill px-3 py-2" value="{{ user.phone|default:'' }}" placeholder="9876543210" required inputmode="numeric" maxlength="10" pattern="[0-9]{10}" autocomplete="tel">
+                    </div>
+
+                    <div class="col-12 mt-5"><h6 class="fw-800 text-muted text-uppercase small">Company Details</h6></div>
+                    <div class="col-md-6">
+                        <label class="form-label extra-small fw-bold text-uppercase">Company Name</label>
+                        <input type="text" id="recruiter-company-name" class="form-control rounded-pill px-3 py-2" value="{{ profile.company_name|default:'' }}" required minlength="2" maxlength="200" autocomplete="organization" placeholder="e.g. Google, TechCorp">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label extra-small fw-bold text-uppercase">Designation</label>
+                        <input type="text" id="recruiter-designation" class="form-control rounded-pill px-3 py-2" value="{{ profile.designation|default:'' }}" required minlength="2" maxlength="100" autocomplete="organization-title" placeholder="e.g. Head of Recruitment">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label extra-small fw-bold text-uppercase">Company Website</label>
+                        <input type="url" id="recruiter-company-website" class="form-control rounded-pill px-3 py-2" value="{{ profile.company_website|default:'' }}" required autocomplete="url" placeholder="https://company.portal">
+                    </div>
+                </div>
+
+                <div class="mt-5 pt-4 border-top">
+                    <button type="submit" id="recruiter-profile-save-btn" class="btn btn-premium px-5 rounded-pill shadow">Save Profile Changes</button>
+                    <button type="button" class="btn btn-light px-4 rounded-pill ms-2" onclick="location.reload()">Reset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const recruiterProfileForm = document.getElementById('recruiter-profile-form');
+    const recruiterUsernameInput = document.getElementById('recruiter-username');
+    const recruiterPhoneInput = document.getElementById('recruiter-phone');
+    const recruiterCompanyNameInput = document.getElementById('recruiter-company-name');
+    const recruiterDesignationInput = document.getElementById('recruiter-designation');
+    const recruiterCompanyWebsiteInput = document.getElementById('recruiter-company-website');
+    const photoInput = document.getElementById('profile-photo-input');
+    const recruiterProfileStatus = document.getElementById('recruiter-profile-status');
+    let photoPreview = document.getElementById('profile-photo-preview');
+
+    function clearRecruiterProfileStatus() {
+        recruiterProfileStatus.classList.add('d-none');
+        recruiterProfileStatus.textContent = '';
+        recruiterProfileStatus.classList.remove('alert-success', 'alert-danger');
+    }
+
+    function showRecruiterProfileStatus(message, type = 'success') {
+        recruiterProfileStatus.classList.remove('d-none', 'alert-success', 'alert-danger');
+        recruiterProfileStatus.classList.add(type === 'success' ? 'alert-success' : 'alert-danger');
+        recruiterProfileStatus.textContent = message;
+    }
+
+    const persistedRecruiterProfileMessage = sessionStorage.getItem('recruiterProfileMessage');
+    if (persistedRecruiterProfileMessage) {
+        showRecruiterProfileStatus(persistedRecruiterProfileMessage, 'success');
+        sessionStorage.removeItem('recruiterProfileMessage');
+    }
+
+    function clearFieldValidity(field) {
+        field.setCustomValidity('');
+    }
+
+    function setFieldValidity(field, message) {
+        field.setCustomValidity(message || '');
+    }
+
+    function firstPayloadMessage(value) {
+        if (Array.isArray(value)) return value[0] || '';
+        if (typeof value === 'string') return value;
+        return '';
+    }
+
+    function validateRecruiterName() {
+        const value = recruiterUsernameInput.value.trim();
+        if (!value) return 'Name is required.';
+        if (value.length < 3) return 'Name must be at least 3 characters long.';
+        if (!/^[A-Za-z][A-Za-z .'-]{2,149}$/.test(value)) {
+            return 'Enter a valid full name using letters, spaces, apostrophes, periods, or hyphens only.';
+        }
+        const letterCount = (value.match(/[A-Za-z]/g) || []).length;
+        if (letterCount < 3) return 'Name must include at least 3 letters.';
+        return '';
+    }
+
+    function validateRecruiterPhone() {
+        const value = recruiterPhoneInput.value.trim();
+        if (!value) return 'Phone number is required.';
+        if (!/^\d{10}$/.test(value)) return 'Phone number must contain exactly 10 digits.';
+        return '';
+    }
+
+    function validateCompanyName() {
+        const value = recruiterCompanyNameInput.value.trim();
+        if (!value) return 'Company name is required.';
+        if (value.length < 2) return 'Company name must be at least 2 characters long.';
+        if (!/^[A-Za-z0-9 .,&()'/-]+$/.test(value)) return 'Enter a valid company name.';
+        return '';
+    }
+
+    function validateDesignation() {
+        const value = recruiterDesignationInput.value.trim();
+        if (!value) return 'Designation is required.';
+        if (value.length < 2) return 'Designation must be at least 2 characters long.';
+        if (!/^[A-Za-z0-9 .,&()'/-]+$/.test(value)) return 'Enter a valid designation.';
+        return '';
+    }
+
+    function validateCompanyWebsite() {
+        const value = recruiterCompanyWebsiteInput.value.trim();
+        if (!value) return 'Company website is required.';
+        let parsedUrl;
+        try {
+            parsedUrl = new URL(value);
+        } catch (error) {
+            return 'Enter a valid company website URL starting with http:// or https://.';
+        }
+        if (!['http:', 'https:'].includes(parsedUrl.protocol) || !parsedUrl.hostname || !parsedUrl.hostname.includes('.')) {
+            return 'Enter a valid company website URL starting with http:// or https://.';
+        }
+        return '';
+    }
+
+    function validateProfilePhoto() {
+        const file = photoInput.files[0];
+        if (!file) return '';
+
+        const allowedTypes = new Set(['image/jpeg', 'image/png']);
+        const lowerName = (file.name || '').toLowerCase();
+        const hasValidExtension = lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg') || lowerName.endsWith('.png');
+        if ((!file.type || !allowedTypes.has(file.type)) && !hasValidExtension) {
+            return 'Profile photo must be a JPG or PNG image.';
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            return 'Profile photo must be smaller than 5MB.';
+        }
+        return '';
+    }
+
+    function validateRecruiterProfileForm() {
+        const fieldValidators = [
+            [recruiterUsernameInput, validateRecruiterName],
+            [recruiterPhoneInput, validateRecruiterPhone],
+            [recruiterCompanyNameInput, validateCompanyName],
+            [recruiterDesignationInput, validateDesignation],
+            [recruiterCompanyWebsiteInput, validateCompanyWebsite],
+            [photoInput, validateProfilePhoto],
+        ];
+
+        let firstInvalidField = null;
+        fieldValidators.forEach(([field, validator]) => {
+            const message = validator();
+            setFieldValidity(field, message);
+            if (message && !firstInvalidField) {
+                firstInvalidField = field;
+            }
+        });
+
+        if (firstInvalidField) {
+            if (firstInvalidField === photoInput) {
+                showRecruiterProfileStatus(photoInput.validationMessage, 'danger');
+            } else {
+                firstInvalidField.reportValidity();
+            }
+            return false;
+        }
+
+        return recruiterProfileForm.reportValidity();
+    }
+
+    function applyRecruiterProfileApiErrors(payload) {
+        const fieldMap = {
+            username: recruiterUsernameInput,
+            phone: recruiterPhoneInput,
+            company_name: recruiterCompanyNameInput,
+            designation: recruiterDesignationInput,
+            company_website: recruiterCompanyWebsiteInput,
+            profile_photo: photoInput,
+        };
+
+        let firstInvalidField = null;
+        Object.entries(fieldMap).forEach(([key, field]) => {
+            const message = firstPayloadMessage(payload && payload[key]);
+            setFieldValidity(field, message);
+            if (message && !firstInvalidField) {
+                firstInvalidField = field;
+            }
+        });
+
+        if (firstInvalidField) {
+            if (firstInvalidField === photoInput) {
+                showRecruiterProfileStatus(photoInput.validationMessage, 'danger');
+            } else {
+                firstInvalidField.reportValidity();
+            }
+            return true;
+        }
+
+        return false;
+    }
+
+    [recruiterUsernameInput, recruiterPhoneInput, recruiterCompanyNameInput, recruiterDesignationInput, recruiterCompanyWebsiteInput].forEach((field) => {
+        field.addEventListener('input', () => {
+            clearFieldValidity(field);
+            clearRecruiterProfileStatus();
+        });
+        field.addEventListener('change', () => {
+            clearFieldValidity(field);
+            clearRecruiterProfileStatus();
+        });
+    });
+
+    if (photoInput) {
+        photoInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            clearFieldValidity(photoInput);
+            clearRecruiterProfileStatus();
+            const photoValidationMessage = validateProfilePhoto();
+            if (photoValidationMessage) {
+                setFieldValidity(photoInput, photoValidationMessage);
+                showRecruiterProfileStatus(photoValidationMessage, 'danger');
+                photoInput.value = '';
+                return;
+            }
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (re) => {
+                    if (photoPreview.tagName !== 'IMG') {
+                        const image = document.createElement('img');
+                        image.id = 'profile-photo-preview';
+                        image.className = 'rounded-circle border border-4 border-white shadow-lg';
+                        image.style.width = '120px';
+                        image.style.height = '120px';
+                        image.style.objectFit = 'cover';
+                        image.style.background = '#f8f9fa';
+                        photoPreview.replaceWith(image);
+                        photoPreview = image;
+                        image.src = re.target.result;
+                    } else {
+                        photoPreview.src = re.target.result;
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    recruiterProfileForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearRecruiterProfileStatus();
+        if (!validateRecruiterProfileForm()) {
+            return;
+        }
+
+        const btn = document.getElementById('recruiter-profile-save-btn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+        try {
+            const formData = new FormData();
+            formData.append('username', document.getElementById('recruiter-username').value.trim());
+            formData.append('phone', document.getElementById('recruiter-phone').value.trim());
+            formData.append('company_name', document.getElementById('recruiter-company-name').value.trim());
+            formData.append('designation', document.getElementById('recruiter-designation').value.trim());
+            formData.append('company_website', document.getElementById('recruiter-company-website').value.trim());
+            
+            if (photoInput.files[0]) formData.append('profile_photo', photoInput.files[0]);
+
+            await apiRequest('/users/profile/', { method: 'PATCH', body: formData });
+            sessionStorage.setItem('recruiterProfileMessage', 'Profile saved.');
+            location.reload();
+        } catch (err) {
+            const handled = applyRecruiterProfileApiErrors(err.payload);
+            if (!handled) {
+                showRecruiterProfileStatus(err.message, 'danger');
+            }
+            btn.disabled = false;
+            btn.innerText = 'Save Profile Changes';
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}System Opportunities | Admin Console{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/dashboard.css">
+<style>
+    .job-node-premium {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        border: 1px solid #f1f5f9;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .job-node-premium:hover { border-color: #0ea5e9; transform: translateY(-3px); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-0">
+    <div class="col-md-3 d-none d-md-block h-100">
+        {% include "components/sidebar_admin.html" %}
+    </div>
+    <div class="col-md-9 p-4 p-lg-5">
+        <div class="mb-5 d-flex justify-content-between align-items-center animate-up">
+            <div>
+                <h3 class="fw-800 text-dark mb-1">Global Broadcast Inventory</h3>
+                <p class="text-muted small mb-0">Central management of role opportunities and application flow across the ecosystem.</p>
+            </div>
+            <div class="d-flex gap-3">
+                <span class="badge bg-white text-dark shadow-sm px-4 py-2 border rounded-pill d-flex align-items-center gap-2 fw-700" style="font-size: 0.75rem;"><i class="fas fa-satellite text-primary"></i> {{ jobs|length }} ACTIVE BROADCASTS</span>
+            </div>
+        </div>
+
+        <div class="row g-4 animate-up" style="animation-delay: 0.1s;">
+            <div class="col-12">
+                <div class="dash-card border-0">
+                    <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="fw-800 mb-0">Role Nodes</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>OPPORTUNITY IDENTITY</th>
+                                    <th>RECRUITER NODES</th>
+                                    <th>SYNC DATA</th>
+                                    <th>BROADCAST STATUS</th>
+                                    <th class="text-end">PROTOCOLS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for job in jobs %}
+                                <tr>
+                                    <td class="py-4">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="bg-primary bg-opacity-10 text-primary border-0 rounded-3 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; min-width: 44px;"><i class="fas fa-briefcase"></i></div>
+                                            <div>
+                                                <h6 class="fw-800 text-dark mb-1 text-truncate" style="font-size: 0.9rem; max-width: 220px;" title="{{ job.title }}">{{ job.title }}</h6>
+                                                <p class="tiny text-muted mb-0 fw-700 text-truncate" style="max-width: 150px;">{{ job.location|default:"Remote Pulse" }}</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="profile-avatar bg-light text-muted border-0 rounded-circle fw-800" style="width: 28px; height: 28px; font-size: 0.65rem;">{{ job.recruiter.username|first|upper }}</div>
+                                            <span class="small fw-700 text-dark">{{ job.recruiter.username }}</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge bg-emerald-soft text-success px-3 py-2 rounded-pill fw-800">{{ job.applications_count }}</span>
+                                            <span class="extra-small text-muted fw-700">SUBMISSIONS SYNCD</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if job.is_active %}
+                                        <span class="badge bg-emerald-soft text-success border border-success-subtle px-3 py-2 rounded-pill fw-800 tiny" style="background: #ecfdf5;">ACTIVE SYNC</span>
+                                        {% else %}
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 rounded-pill fw-800 tiny" style="background: #fef2f2;">BROADCAST OFFLINE</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-flex justify-content-end">
+                                            <a href="/jobs/{{ job.pk }}/" target="_blank" class="action-btn text-primary border-primary border-opacity-25" title="Preview Broadcast" aria-label="Preview broadcast"><i class="fas fa-external-link-alt"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-5 text-muted small">No active job broadcasts identified in the global ecosystem.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

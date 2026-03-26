@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+
+{% block title %}Recruiter Assessments | IntelliRecruit AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/recruiter_premium.css">
+<style>
+    .topic-card {
+        min-height: 100%;
+    }
+    .option-textarea {
+        min-height: 60px;
+        resize: vertical;
+        overflow-y: auto;
+    }
+    .option-container {
+        max-width: 100%;
+        width: 100%;
+    }
+    .assessment-form-container {
+        border-right: 1px solid var(--recruit-border);
+    }
+    @media (max-width: 991.98px) {
+        .assessment-form-container { border-right: none; border-bottom: 1px solid var(--recruit-border); margin-bottom: 2rem; }
+    }
+    .eval-input {
+        border-radius: 8px;
+        font-size: 0.825rem;
+        padding: 0.4rem 0.75rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-0">
+    <div class="col-md-3 d-none d-md-block">
+        {% include "components/sidebar_recruiter.html" %}
+    </div>
+    <div class="col-md-9 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 fade-in-up">
+            <div>
+                <h3 class="fw-bold mb-1">Assessment Management</h3>
+                <p class="text-muted small mb-0">Assign assessments and review submitted candidate responses.</p>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5 fade-in-up" style="animation-delay: 0.1s;">
+            <!-- Assign Assessment Section -->
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100">
+                    <h6 class="fw-800 text-primary text-uppercase small mb-4">Assign Assessment</h6>
+                    <form id="assign-assessment-form">
+                        <div class="mb-3">
+                            <label class="form-label extra-small fw-bold">Candidate Application</label>
+                            <select id="application" class="form-select form-select-sm rounded-pill" required onchange="filterByCandidate(this.value)">
+                                <option value="">Select Candidate...</option>
+                                {% for app in applications %}
+                                <option value="{{ app.id }}" {% if selected_application_id == app.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ app.candidate.username }} - {{ app.job.title|truncatechars:20 }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label extra-small fw-bold">Skill Category</label>
+                            <select id="category" class="form-select form-select-sm rounded-pill" required>
+                                <option value="">Select Category...</option>
+                                <option value="Python">Python (25 Qs)</option>
+                                <option value="Django">Django (25 Qs)</option>
+                                <option value="SQL">SQL (25 Qs)</option>
+                                <option value="JavaScript">JS (25 Qs)</option>
+                                <option value="Aptitude">Aptitude (25 Qs)</option>
+                                <option value="React">React (25 Qs)</option>
+                            </select>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label extra-small fw-bold">Test Type</label>
+                                <select id="test_type" class="form-select form-select-sm rounded-pill" required>
+                                    <option value="skill">Skill</option>
+                                    <option value="aptitude">Aptitude</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label extra-small fw-bold">Max Score</label>
+                                <input type="number" id="max_score" class="form-control form-control-sm rounded-pill" value="100" min="1" required>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label extra-small fw-bold">Deadline and Instructions</label>
+                            <input type="date" id="due_date" class="form-control form-control-sm rounded-pill mb-2">
+                            <textarea id="instructions" class="form-control form-control-sm rounded-3" rows="2" placeholder="Brief instructions..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-premium btn-sm w-100 rounded-pill py-2 shadow-sm">Assign Assessment</button>
+                        {% if selected_application_id %}
+                            <a href="/recruiter/assessments/" class="btn btn-light btn-sm w-100 rounded-pill mt-2">Clear Selection</a>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+
+            <!-- Assessments List Section -->
+            <div class="col-lg-8">
+                <div class="glass-card h-100">
+                    <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+                        <h6 class="fw-800 text-muted text-uppercase small mb-0">Assigned Assessments</h6>
+                        <span class="badge badge-premium badge-primary-premium">{{ assessments|length }} Total</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table premium-table align-middle mb-0">
+                            <thead>
+                                <tr class="extra-small text-muted">
+                                    <th class="ps-4">Candidate & Role</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Evaluation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for assessment in assessments %}
+                                <tr class="fade-in-up">
+                                    <td class="ps-4">
+                                        <div class="fw-bold">{{ assessment.application.candidate.username }}</div>
+                                        <div class="extra-small text-muted">{{ assessment.application.job.title|truncatechars:25 }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge border bg-light text-primary rounded-pill small">{{ assessment.category }}</span>
+                                    </td>
+                                    <td>
+                                        {% if assessment.status == 'Completed' %}
+                                            <span class="badge badge-premium badge-success-premium">Submitted</span>
+                                        {% else %}
+                                            <span class="badge badge-premium badge-warning-premium">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="pe-4">
+                                        {% if assessment.submission_text %}
+                                            <form class="assessment-evaluate-form d-flex gap-2" data-assessment-id="{{ assessment.id }}" data-max-score="{{ assessment.max_score }}">
+                                                <input type="number" class="form-control eval-input" step="1" name="score" value="{{ assessment.score|default:'' }}" placeholder="/{{ assessment.max_score }}" style="width: 70px;" required>
+                                                <button type="submit" class="btn btn-primary btn-sm rounded-circle" title="Save Evaluation"><i class="fas fa-check"></i></button>
+                                            </form>
+                                        {% else %}
+                                            <span class="extra-small text-muted italic">Awaiting candidate submission...</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="4" class="text-center py-5 text-muted small">No assessments assigned.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-4 fade-in-up" style="animation-delay: 0.2s;">
+            <div class="col-12">
+                <div class="glass-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h6 class="fw-800 text-muted text-uppercase small mb-1">Question Vault</h6>
+                                <p class="text-muted extra-small mb-0">Save reusable assessment questions for future assignments.</p>
+                            </div>
+                            <span class="badge badge-premium badge-primary-premium">{{ question_count }} Saved</span>
+                        </div>
+                    {% if question_error %}
+                    <div class="alert alert-warning rounded-3 mb-3 small">
+                        Question storage is initializing—run the latest assessments migrations for this feature to appear.
+                    </div>
+                    {% endif %}
+                    <form id="question-form" class="mb-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label extra-small fw-bold">Test Type</label>
+                                <select id="question-test-type" class="form-select form-select-sm rounded-pill" required>
+                                    <option value="skill">Skill</option>
+                                    <option value="aptitude">Aptitude</option>
+                                    <option value="personality">Personality</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label extra-small fw-bold">Category</label>
+                                <input id="question-category" type="text" class="form-control form-control-sm rounded-pill" placeholder="e.g. Python">
+                            </div>
+                        </div>
+                        <div class="mb-3 mt-3">
+                            <label class="form-label extra-small fw-bold">Question</label>
+                            <textarea id="question-text" class="form-control form-control-sm rounded-3" rows="2" placeholder="Type the topic description..." required></textarea>
+                        </div>
+                        <div class="row g-2 option-container">
+                            {% for label in "ABCD"|make_list %}
+                            <div class="col-12">
+                                <label class="form-label extra-small fw-bold">Option {{ label }}</label>
+                                <textarea id="question-option-{{ forloop.counter0 }}" class="form-control form-control-sm rounded-pill option-textarea" rows="2" placeholder="Enter long option text for {{ label }}" required></textarea>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="mb-3 mt-3">
+                            <label class="form-label extra-small fw-bold">Correct Option</label>
+                            <select id="question-answer" class="form-select form-select-sm rounded-pill" required>
+                                <option value="">Select correct option...</option>
+                                <option value="0">Option A</option>
+                                <option value="1">Option B</option>
+                                <option value="2">Option C</option>
+                                <option value="3">Option D</option>
+                            </select>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-outline-primary btn-sm rounded-pill px-4" data-action="save">Save Question</button>
+                            <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" data-action="save-next">Save & Next</button>
+                        </div>
+                    </form>
+                    <div class="border-top pt-3 mt-4">
+                        {% if question_cards %}
+                        <div class="row g-4">
+                            {% for card in question_cards %}
+                            <div class="col-md-6">
+                                <div class="rounded-4 p-3 border shadow-sm h-100 topic-card position-relative">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <h6 class="fw-800 mb-1">{{ forloop.counter }}. {{ card.question.question_text }}</h6>
+                                            <div class="extra-small text-muted">{{ card.question.get_test_type_display }}{% if card.question.category %} · {{ card.question.category }}{% endif %}</div>
+                                        </div>
+                                        <span class="badge bg-light text-muted rounded-pill small px-3 py-1">{{ card.question.created_at|date:"M d" }}</span>
+                                    </div>
+                                    <!--<p class="text-muted small mb-3">{{ card.question.explanation_text }}</p>-->
+                                    <!--<div class="bg-dark text-light rounded-3 p-3 mb-3 code-block">-->
+                                    <!--    <div class="d-flex justify-content-between align-items-center mb-2">-->
+                                    <!--        <div class="tiny fw-700 text-uppercase">{{ card.question.code_language }}</div>-->
+                                    <!--        <button class="btn btn-sm btn-outline-light">Run</button>-->
+                                    <!--    </div>-->
+                                    <!--    <pre class="mb-0" style="font-size:0.85rem;overflow:auto;white-space:pre-wrap;">{{ card.question.code_snippet }}</pre>-->
+                                    <!--</div>-->
+                                    {% if card.options %}
+                                    <div class="row g-2">
+                                        {% for option in card.options %}
+                                        <div class="col-6">
+                                            <div class="border rounded-3 p-2 h-100" style="background:#f8fafc;">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <span class="fw-700">Option {{ option.label }}</span>
+                                                    {% if option.is_correct %}
+                                                    <span class="badge bg-success text-white rounded-pill tiny">Correct</span>
+                                                    {% endif %}
+                                                </div>
+                                                <p class="small text-muted mb-0">{{ option.text }}</p>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
+                                    <div class="text-muted tiny">No options provided yet.</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="text-center extra-small text-muted">No saved questions yet.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const dueDateInput = document.getElementById('due_date');
+    if (dueDateInput) dueDateInput.min = new Date().toISOString().split('T')[0];
+
+    function filterByCandidate(appId) {
+        const url = new URL(window.location.href);
+        if (appId) url.searchParams.set('application', appId);
+        else url.searchParams.delete('application');
+        window.location.href = url.toString();
+    }
+
+    document.getElementById('assign-assessment-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+            application: parseInt(document.getElementById('application').value, 10),
+            category: document.getElementById('category').value,
+            test_type: document.getElementById('test_type').value,
+            max_score: parseFloat(document.getElementById('max_score').value),
+            due_date: document.getElementById('due_date').value || null,
+            instructions: document.getElementById('instructions').value.trim() || null,
+        };
+        try {
+            await apiRequest('/assessments/', { method: 'POST', body: payload });
+            location.reload();
+        } catch (err) { alert(err.message); }
+    });
+
+    document.querySelectorAll('.assessment-evaluate-form').forEach((form) => {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = form.querySelector('button');
+            btn.disabled = true;
+            const assessmentId = form.getAttribute('data-assessment-id');
+            const score = parseFloat(form.querySelector('[name="score"]').value);
+            try {
+                await apiRequest(`/assessments/${assessmentId}/`, {
+                    method: 'PATCH', body: { score, feedback: 'Evaluated by Recruiter' }
+                });
+                location.reload();
+            } catch (err) { alert(err.message); btn.disabled = false; }
+        });
+    });
+
+    const questionForm = document.getElementById('question-form');
+    if (questionForm) {
+        const questionButtons = questionForm.querySelectorAll('button[data-action]');
+        const optionInputs = () =>
+            Array.from({ length: 4 }, (_, idx) => document.getElementById(`question-option-${idx}`));
+
+        const resetQuestionForm = () => {
+            questionForm.reset();
+            questionForm.querySelector('#question-answer').value = '';
+        };
+
+        const toggleQuestionButtons = (disabled) => {
+            questionButtons.forEach((btn) => (btn.disabled = disabled));
+        };
+
+        const submitQuestion = async (action) => {
+            const optionValues = optionInputs().map((input) => (input ? input.value.trim() : ''));
+            if (optionValues.some((value) => !value)) {
+                alert('All four MCQ options are required.');
+                return;
+            }
+            const correctIndex = parseInt(document.getElementById('question-answer').value, 10);
+            if (Number.isNaN(correctIndex) || correctIndex < 0 || correctIndex > optionValues.length - 1) {
+                alert('Select the correct option.');
+                return;
+            }
+                const payload = {
+                    question_text: document.getElementById('question-text').value.trim(),
+                    answer_text: optionValues[correctIndex],
+                    test_type: document.getElementById('question-test-type').value,
+                    category: document.getElementById('question-category').value.trim() || null,
+                    options: JSON.stringify(optionValues),
+                    correct_answer: optionValues[correctIndex],
+                    is_multiple_choice: true,
+                };
+            toggleQuestionButtons(true);
+            try {
+                await apiRequest('/assessments/questions/', {
+                    method: 'POST',
+                    body: payload,
+                });
+                if (action === 'save') {
+                    window.location.reload();
+                } else {
+                    resetQuestionForm();
+                }
+            } catch (err) {
+                alert(err.message);
+            } finally {
+                toggleQuestionButtons(false);
+            }
+        };
+
+        questionButtons.forEach((button) => {
+            button.addEventListener('click', async (event) => {
+                event.preventDefault();
+                await submitQuestion(button.dataset.action || 'save');
+            });
+        });
+    }
+</script>
+{% endblock %}

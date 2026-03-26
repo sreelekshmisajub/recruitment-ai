@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}Application Analysis | IntelliRecruit AI{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/dashboard.css">{% endblock %}
+{% block content %}
+<div class="row g-0">
+    <div class="col-md-3 d-none d-md-block">{% include "components/sidebar_recruiter.html" %}</div>
+    <div class="col-md-9 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold m-0">Candidate Analysis</h3>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge {% if application.status == 'Accepted' %}bg-success{% elif application.status == 'Rejected' %}bg-danger{% else %}bg-primary{% endif %} px-3 py-2 rounded-pill">
+                    {{ application.status }}
+                </span>
+                <span class="badge bg-dark px-3 py-2 rounded-pill">AI Score: {{ application.suitability_score|floatformat:1 }}%</span>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm p-4 mb-4">
+            <div class="row align-items-center">
+                <div class="col-md-auto text-center">
+                    {% if application.candidate.candidate_profile.profile_photo %}
+                        <img src="{{ application.candidate.candidate_profile.profile_photo.url }}" class="rounded-circle border mb-2 shadow-sm" style="width: 100px; height: 100px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-light rounded-circle p-4 mb-2 d-inline-block border">
+                            <i class="fas fa-user fa-3x text-muted"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md">
+                    <h4 class="fw-bold mb-1">{{ application.candidate.username }}</h4>
+                    <p class="text-primary fw-600 mb-1">Applying for: {{ application.job.title }}</p>
+                    <div class="d-flex gap-3">
+                        <p class="text-muted small mb-0"><i class="fas fa-envelope me-2"></i>{{ application.candidate.email }}</p>
+                        <p class="text-muted small mb-0"><i class="fas fa-clock me-2"></i>Applied on {{ application.applied_at|date }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-7">
+                <div class="card border-0 shadow-sm p-4 mb-4">
+                    <h5 class="fw-bold mb-4">AI Resume Extraction</h5>
+                    <p class="small text-muted mb-4">Only text extracted from the uploaded resume file is shown below.</p>
+
+                    <div class="mb-4">
+                        <h6 class="small fw-bold text-muted text-uppercase mb-2">Detected Skills</h6>
+                        <div>
+                            {% if application.analysis %}
+                                {% for skill in application.analysis.parsed_skills %}
+                                <span class="badge border text-dark me-2 mb-2 p-2 px-3 fw-500 bg-light">{{ skill }}</span>
+                                {% empty %}
+                                <p class="text-muted small">No specific technical skills identified.</p>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-muted small">Resume analysis not available yet.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-0">
+                        <h6 class="small fw-bold text-muted text-uppercase mb-2">Experience Summary</h6>
+                        <p class="text-muted small mb-0">
+                            {% if application.analysis %}
+                                {{ application.analysis.experience_detected|default:"0" }} years of experience detected.
+                            {% else %}
+                                Information not available.
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <div class="mt-4">
+                        <h6 class="small fw-bold text-muted text-uppercase mb-2">Extracted Resume Text</h6>
+                        {% if application.analysis and application.analysis.extracted_text %}
+                        <div class="bg-light border rounded p-3 small text-dark" style="max-height: 220px; overflow: auto; white-space: pre-wrap;">{{ application.analysis.extracted_text }}</div>
+                        {% else %}
+                        <p class="text-muted small mb-0">No readable text could be extracted from the uploaded file.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Assessment Results</h5>
+                        <a href="/recruiter/assessments/?application={{ application.id }}" class="btn btn-sm btn-outline-primary rounded-pill">Assign Assessment</a>
+                    </div>
+                    {% if application.assessments.all %}
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr class="small text-muted">
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Score</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in application.assessments.all %}
+                                <tr>
+                                    <td>{{ item.get_test_type_display }}</td>
+                                    <td>{{ item.status }}</td>
+                                    <td>{% if item.score is not None %}{{ item.score|floatformat:1 }} / {{ item.max_score }}{% else %}Pending{% endif %}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted small mb-0">No assessments assigned yet.</p>
+                    {% endif %}
+                </div>
+
+                <div class="card border-0 shadow-sm p-4">
+                    <h5 class="fw-bold mb-3">Recruiter Actions</h5>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-success rounded-pill px-4 app-status-btn" data-status="Accepted" data-app-id="{{ application.id }}">Accept</button>
+                        <button class="btn btn-danger rounded-pill px-4 app-reject-btn" data-app-id="{{ application.id }}">Reject</button>
+                        <button class="btn btn-outline-secondary rounded-pill px-4 app-status-btn" data-status="In-Process" data-app-id="{{ application.id }}">Mark In-Process</button>
+                        <a href="/recruiter/assessments/?application={{ application.id }}" class="btn btn-outline-primary rounded-pill px-4">Request Assessment</a>
+                        <button class="btn btn-primary rounded-pill px-4" onclick="startConversation({{ application.candidate.id }})">
+                            <i class="fas fa-comment-dots me-2"></i>Message Candidate
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <div class="card border-0 shadow-sm p-4 h-100">
+                    <h5 class="fw-bold mb-4">Resume Preview</h5>
+                    <div class="bg-light rounded d-flex align-items-center justify-content-center flex-column py-5" style="border: 2px dashed #ddd;">
+                        <i class="fas fa-file-pdf fa-4x text-muted mb-3"></i>
+                        <p class="text-muted small mb-3">Application ID: #{{ application.id }}</p>
+                        <a href="{{ application.resume.url }}" class="btn btn-primary btn-sm rounded-pill px-4" target="_blank">Download & Review</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    async function updateApplicationStatus(appId, status, reason = '') {
+        try {
+            await apiRequest(`/jobs/applications/${appId}/`, {
+                method: 'PATCH',
+                body: { status, reason }
+            });
+            alert(`Application updated to ${status}.`);
+            window.location.reload();
+        } catch (err) {
+            alert(err.message);
+        }
+    }
+
+    document.querySelectorAll('.app-status-btn').forEach((button) => {
+        button.addEventListener('click', async () => {
+            const appId = button.getAttribute('data-app-id');
+            const status = button.getAttribute('data-status');
+            await updateApplicationStatus(appId, status);
+        });
+    });
+
+    document.querySelectorAll('.app-reject-btn').forEach((button) => {
+        button.addEventListener('click', async () => {
+            const appId = button.getAttribute('data-app-id');
+            const reason = prompt('Enter rejection reason (optional):') || '';
+            await updateApplicationStatus(appId, 'Rejected', reason);
+        });
+    });
+    async function startConversation(userId) {
+        try {
+            const data = await requestJson(`/messenger/api/start/${userId}/`, {
+                method: 'POST',
+                body: {}
+            });
+            window.location.href = data.redirect_url || `/messenger/chat/${data.convo_id}/`;
+        } catch (err) {
+            alert(err.message);
+        }
+    }
+</script>
+{% endblock %}

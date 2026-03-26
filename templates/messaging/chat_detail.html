@@ -1,0 +1,122 @@
+{% extends "messaging/messenger.html" %}
+
+{% block chat_window %}
+<div class="chat-space-node fade-in-up" id="chat-window-node">
+    <!-- Header -->
+    <div class="p-4 bg-white border-bottom d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+            <div class="avatar-node {% if chat_partner.role == 'recruiter' %}recruiter-node{% else %}candidate-node{% endif %} shadow-sm">
+                {{ chat_partner.username|first|upper }}
+            </div>
+            <div>
+                <h6 class="fw-800 text-dark mb-0">{{ chat_partner.username }}</h6>
+                <div class="d-flex align-items-center extra-small text-success fw-800">
+                    <i class="fas fa-circle me-1" style="font-size: 0.4rem;"></i> Conversation Open
+                </div>
+            </div>
+        </div>
+        {% if user.role == 'recruiter' and chat_partner.role == 'candidate' %}
+        <div>
+            {% if is_blocked %}
+            <button class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold" onclick="toggleBlock({{ chat_partner.id }}, 'unblock')">
+                <i class="fas fa-user-check me-1"></i> Unblock
+            </button>
+            {% else %}
+            <button class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" onclick="toggleBlock({{ chat_partner.id }}, 'block')">
+                <i class="fas fa-user-slash me-1"></i> Block
+            </button>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Body -->
+    <div class="chat-body-vault flex-grow-1 overflow-auto" id="msg-vault">
+        {% for msg in messages %}
+        <div class="msg-bubble-node {% if msg.sender == user %}msg-node-sent{% else %}msg-node-received{% endif %}">
+            <div class="small fw-500">{{ msg.text }}</div>
+            <div class="tiny opacity-60 mt-1 d-flex align-items-center justify-content-end gap-1">
+                {{ msg.created_at|date:"h:i A" }}
+                {% if msg.sender == user %}<i class="fas fa-check-double extra-small"></i>{% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center p-5 opacity-25">
+            <i class="far fa-face-smile fa-3x mb-3"></i>
+            <h6 class="fw-800">No Messages Yet</h6>
+            <p class="small">Start the conversation by sending the first message.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Footer -->
+    <div class="p-4 bg-white border-top">
+        <form id="signal-form">
+            <div class="d-flex align-items-center gap-3 bg-light rounded-pill p-2 px-3 shadow-sm">
+                {% if is_blocked %}
+                <input type="text" class="form-control border-0 bg-transparent small shadow-none" placeholder="You have blocked this candidate. Unblock to send messages." disabled>
+                {% else %}
+                <input type="text" id="signal-input" class="form-control border-0 bg-transparent small shadow-none" placeholder="Type your message..." required autocomplete="off">
+                <button type="submit" class="btn btn-primary rounded-circle d-flex align-items-center justify-content-center shadow-lg" style="width: 40px; height: 40px; flex-shrink: 0;">
+                    <i class="fas fa-arrow-up small"></i>
+                </button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+    const vault = document.getElementById('msg-vault');
+    if (vault) vault.scrollTop = vault.scrollHeight;
+
+    const form = document.getElementById('signal-form');
+    if (form) {
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('signal-input');
+            if (!input) return;
+            const txt = input.value.trim();
+            if (!txt) return;
+
+            try {
+                const data = await messengerRequest('/messenger/api/send/{{ conversation.id }}/', {
+                    method: 'POST',
+                    body: { text: txt }
+                });
+
+                const div = document.createElement('div');
+                div.className = 'msg-bubble-node msg-node-sent animate-up';
+                div.style.animationDuration = '0.3s';
+                div.innerHTML = `
+                    <div class="small fw-500">${data.text}</div>
+                    <div class="tiny opacity-60 mt-1 d-flex align-items-center justify-content-end gap-1">
+                        ${data.created_at} <i class="fas fa-check-double extra-small"></i>
+                    </div>
+                `;
+                vault.appendChild(div);
+                input.value = '';
+                vault.scrollTop = vault.scrollHeight;
+                
+                const empty = vault.querySelector('.opacity-25');
+                if (empty) empty.remove();
+            } catch (err) {
+                alert(err.message);
+            }
+        };
+    }
+
+    async function toggleBlock(uid, action) {
+        if (!confirm(`Are you sure you want to ${action} this candidate?`)) return;
+        try {
+            await messengerRequest(`/messenger/api/${action}/${uid}/`, { method: 'POST' });
+            location.reload();
+        } catch (err) {
+            alert(err.message);
+        }
+    }
+</script>
+{% endblock %}
+{% endblock %}

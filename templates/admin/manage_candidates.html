@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load static tz %}
+
+{% block title %}Candidate Inventory | Admin Console{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/dashboard.css">
+<style>
+    .candidate-card-premium {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        border: 1px solid #f1f5f9;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .candidate-card-premium:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+        border-color: #0ea5e9;
+    }
+
+    .profile-avatar-premium {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 1.5rem;
+        box-shadow: 0 8px 20px rgba(14, 165, 233, 0.2);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-0">
+    <div class="col-md-3 d-none d-md-block h-100">
+        {% include "components/sidebar_admin.html" %}
+    </div>
+    <div class="col-md-9 p-4 p-lg-5">
+        <div class="mb-5 d-flex justify-content-between align-items-center animate-up">
+            <div>
+                <h3 class="fw-800 text-dark mb-1">Candidate Inventory</h3>
+                <p class="text-muted small mb-0">High-fidelity profile management and application flow overview.</p>
+            </div>
+            <div class="d-flex gap-3">
+                <span
+                    class="badge bg-white text-dark shadow-sm px-4 py-2 border rounded-pill d-flex align-items-center gap-2 fw-700"
+                    style="font-size: 0.75rem;"><i class="fas fa-users text-primary"></i> {{ candidates|length }}
+                    Total</span>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-12 animate-up" style="animation-delay: 0.1s;">
+                <div class="dash-card border-0">
+                    <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="fw-800 mb-0">Candidate Nodes</h5>
+                        <form method="get" class="d-flex" style="max-width: 320px;">
+                            <div class="input-group w-100">
+                                <span class="input-group-text bg-light border-0"><i
+                                        class="fas fa-search text-muted small"></i></span>
+                                <input name="q" value="{{ search_query|default:'' }}" type="text"
+                                    class="form-control bg-light border-0 small py-2"
+                                    placeholder="Scan candidate database..." aria-label="Search candidates">
+                                <button type="submit" class="btn btn-primary small fw-700 px-4">Search</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>CANDIDATE IDENTITY</th>
+                                    <th>EMAIL BROADCAST</th>
+                                    <th>APPS SENT</th>
+                                    <th>REGISTRATION DATA</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for candidate in candidates %}
+                                <tr>
+                                    <td class="py-4">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="profile-avatar bg-primary bg-opacity-10 text-primary border-0 rounded-circle fw-800" style="width: 44px; height: 44px;">{{ candidate.username|default:"?"|first|upper }}</div>
+                                            <div>
+                                                <h6 class="fw-800 text-dark mb-1" style="font-size: 0.9rem;">{{ candidate.username|default:"Candidate" }}</h6>
+                                                <span
+                                                    class="badge bg-light text-muted border px-2 py-1 tiny fw-800">CANDIDATE</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="small fw-600 text-muted">{{ candidate.email }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge bg-emerald-soft text-success px-3 py-2 rounded-pill fw-800">{{ candidate.applications_count|default:"0" }}</span>
+                                            <span class="extra-small text-muted fw-700">SUBMISSIONS</span>
+                                        </div>
+                                    </td>
+                                    <td class="extra-small text-muted fw-700">
+                                        <div class="fw-700">{{ candidate.date_joined|date:"M d, Y g:i:s A" }}</div>
+                                        <div class="tiny text-muted">Local Time</div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-5 text-muted small">No candidate data
+                                        available in the repository.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

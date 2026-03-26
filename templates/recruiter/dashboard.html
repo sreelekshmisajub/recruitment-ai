@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Recruiter Dashboard | IntelliRecruit AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/recruiter_premium.css">
+{% endblock %}
+
+{% block content %}
+<div class="row g-0">
+    <div class="col-md-3 d-none d-md-block">
+        {% include "components/sidebar_recruiter.html" %}
+    </div>
+    <div class="col-md-9 p-4">
+        <!-- Dashboard Header -->
+        <div class="dash-header fade-in-up">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="fw-bold mb-1">Recruiter Dashboard</h2>
+                    <p class="mb-0 opacity-75">Review your job postings, candidate applications, and match scores.</p>
+                </div>
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                    <a href="/recruiter/post-job/" class="btn btn-light rounded-pill px-4 fw-bold shadow-sm">
+                        <i class="fas fa-plus-circle me-2"></i>Post Job
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="row g-4 mb-5 fade-in-up" style="animation-delay: 0.1s;">
+            <div class="col-md-3">
+                <div class="glass-card stat-widget">
+                    <div class="icon-box bg-primary-subtle text-primary">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                    <p class="text-muted small fw-bold mb-1">Total Applicants</p>
+                    <h3 class="fw-800 mb-0">{{ total_apps_count|default:0 }}</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="glass-card stat-widget">
+                    <div class="icon-box shadow-sm" style="background: var(--recruit-primary); color: white;">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <p class="text-muted small fw-bold mb-1">Active Jobs</p>
+                    <h3 class="fw-800 mb-0">{{ active_jobs_count|default:0 }}</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="glass-card stat-widget">
+                    <div class="icon-box bg-success-subtle text-success">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <p class="text-muted small fw-bold mb-1">Strong Matches</p>
+                    <h3 class="fw-800 mb-0 text-success">{{ high_matches|default:0 }}</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="glass-card stat-widget">
+                    <div class="icon-box bg-warning-subtle text-warning">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <p class="text-muted small fw-bold mb-1">Avg AI Score</p>
+                    {% if avg_score == None %}
+                    <h3 class="fw-800 mb-0 text-muted">--</h3>
+                    <div class="text-muted extra-small mt-1">No scored applications yet</div>
+                    {% else %}
+                    <h3 class="fw-800 mb-0 text-primary">{{ avg_score|floatformat:1 }}%</h3>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommendations Table -->
+        <div class="fade-in-up" style="animation-delay: 0.2s;">
+            <div class="d-flex justify-content-between align-items-center mb-4 px-2">
+                <h5 class="fw-bold mb-0">Top Candidates</h5>
+                <a href="/recruiter/applications/" class="text-primary text-decoration-none small fw-bold">View All Applications <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table premium-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Candidate</th>
+                            <th>Applied Job</th>
+                            <th class="text-center">Suitability</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in recent_apps %}
+                        <tr class="fade-in-up">
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; font-weight: 700;">
+                                        {{ app.candidate.username|first|upper }}
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">{{ app.candidate.username }}</div>
+                                        <div class="text-muted extra-small">{{ app.candidate.email }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge badge-premium badge-primary-premium">{{ app.job.title|truncatechars:25 }}</span>
+                            </td>
+                            <td class="text-center">
+                                <div class="d-inline-flex align-items-center">
+                                    <div class="score-ring me-2" style="--score-val: {{ app.suitability_score }}%;">
+                                        <span>{{ app.suitability_score|floatformat:0 }}</span>
+                                    </div>
+                                    <span class="small fw-bold {% if app.suitability_score > 75 %}text-success{% else %}text-warning{% endif %}">
+                                        {% if app.suitability_score > 75 %}High{% else %}Fair{% endif %}
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="text-end">
+                                <a href="/recruiter/applications/{{ app.id }}/" class="btn btn-premium btn-sm rounded-pill px-4">Review Application</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-5">
+                                <div class="opacity-50 mb-3">
+                                    <i class="fas fa-users-slash fa-3x"></i>
+                                </div>
+                                <p class="text-muted">No qualified applications are available yet.</p>
+                                <a href="/recruiter/post-job/" class="btn btn-outline-primary btn-sm rounded-pill">Start Hiring</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

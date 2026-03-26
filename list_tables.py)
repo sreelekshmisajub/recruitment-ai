@@ -1,0 +1,2 @@
+print(sorted(row[0] for row in cur))
+print(sorted(row[0] for row in cur))

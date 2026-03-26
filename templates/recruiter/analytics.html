@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Recruiter Analytics | IntelliRecruit AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/recruiter_premium.css">
+<style>
+    .funnel-stage {
+        padding: 1.5rem;
+        border-radius: 16px;
+        transition: transform 0.2s ease;
+        border: 1px solid transparent;
+        height: 100%;
+    }
+    .funnel-stage:hover {
+        transform: scale(1.02);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+    .funnel-pct {
+        font-size: 1.25rem;
+        font-weight: 800;
+        margin-bottom: 0.25rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-0">
+    <div class="col-md-3 d-none d-md-block">
+        {% include "components/sidebar_recruiter.html" %}
+    </div>
+    <div class="col-md-9 p-4">
+        <div class="dash-header fade-in-up">
+            <h3 class="fw-bold mb-1 text-white">Recruiter Analytics</h3>
+            <p class="mb-0 text-white opacity-75 small">Review application volume, status breakdown, and average match scores.</p>
+        </div>
+
+        <div class="row g-4 mb-5 fade-in-up" style="animation-delay: 0.1s;">
+            <div class="col-md-4 col-xl-3">
+                <div class="glass-card stat-widget">
+                    <div class="icon-box bg-primary-subtle text-primary"><i class="fas fa-layer-group"></i></div>
+                    <p class="text-muted extra-small fw-bold mb-1 text-uppercase">Total Jobs</p>
+                    <h3 class="fw-800 mb-0">{{ total_jobs }}</h3>
+                </div>
+            </div>
+            <div class="col-md-4 col-xl-3">
+                <div class="glass-card stat-widget">
+                    <div class="icon-box bg-indigo text-white shadow-sm" style="background: var(--recruit-primary);"><i class="fas fa-file-contract"></i></div>
+                    <p class="text-muted extra-small fw-bold mb-1 text-uppercase">Applications</p>
+                    <h3 class="fw-800 mb-0">{{ total_apps }}</h3>
+                </div>
+            </div>
+            <div class="col-md-4 col-xl-3">
+                <div class="glass-card stat-widget">
+                    <div class="icon-box bg-success-subtle text-success"><i class="fas fa-check-circle"></i></div>
+                    <p class="text-muted extra-small fw-bold mb-1 text-uppercase">Accepted</p>
+                    <h3 class="fw-800 mb-0">{{ accepted_count }} Accepted</h3>
+                </div>
+            </div>
+            <div class="col-md-4 col-xl-3">
+                <div class="glass-card stat-widget">
+                    <div class="icon-box bg-warning-subtle text-warning"><i class="fas fa-chart-line"></i></div>
+                    <p class="text-muted extra-small fw-bold mb-1 text-uppercase">Avg AI Score</p>
+                    <h3 class="fw-800 mb-0 text-primary">{{ avg_score|floatformat:1 }}%</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card p-4 mb-5 fade-in-up" style="animation-delay: 0.2s;">
+            <h5 class="fw-bold mb-4 px-2">Application Status Breakdown</h5>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="funnel-stage badge-success-premium border">
+                        <div class="text-success small fw-bold text-uppercase mb-2">Accepted</div>
+                        <div class="funnel-pct">{{ accepted_count }} Applications</div>
+                        <div class="small fw-600 opacity-75">{{ accepted_pct }}% of all applications</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="funnel-stage badge-danger-premium border">
+                        <div class="text-danger small fw-bold text-uppercase mb-2">Rejected</div>
+                        <div class="funnel-pct">{{ rejected_count }} Applications</div>
+                        <div class="small fw-600 opacity-75">{{ rejected_pct }}% of all applications</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="funnel-stage badge-warning-premium border">
+                        <div class="text-warning small fw-bold text-uppercase mb-2">In Process</div>
+                        <div class="funnel-pct">{{ in_process_count }} Candidates</div>
+                        <div class="small fw-600 opacity-75">{{ in_process_pct }}% of all applications</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card fade-in-up" style="animation-delay: 0.3s;">
+            <div class="p-4 d-flex justify-content-between align-items-center mb-0">
+                <h5 class="fw-bold mb-0">Jobs by Application Volume</h5>
+            </div>
+            <div class="table-responsive p-0">
+                <table class="table premium-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Job Title</th>
+                            <th class="text-center">Applications</th>
+                            <th class="text-end">Average Suitability</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for job in top_jobs %}
+                        <tr class="fade-in-up">
+                            <td class="ps-4 fw-bold text-primary">{{ job.title }}</td>
+                            <td class="text-center fw-800">{{ job.applications_count }}</td>
+                            <td class="text-end pe-4 fw-bold">
+                                <span class="badge badge-premium badge-primary-premium">
+                                    {% if job.avg_job_score %}{{ job.avg_job_score|floatformat:1 }}%{% else %}0.0%{% endif %}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center py-5">No job analytics are available yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

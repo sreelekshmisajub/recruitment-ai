@@ -1,0 +1,36 @@
+Checking dataset at: c:\Users\ADMIN\Desktop\Recruitment AI_\datasets\resume_matching_data.csv
+Testing on Resume Category: HR
+
+[Parsed Profile]
+{
+  "skills": [
+    "Management",
+    "HR"
+  ],
+  "education": [
+    "HR GENERALIST       Summary     Dedicated and focused Administrative Assistant who excels at prioritizing, completing multiple tasks simultaneously and following through to achieve project goals. Seek",
+    "*Effective Human Resources Management\t-    Establishing Competencies      New York Institute of Technology   \uff0d   City                Publications    Identified by the Department of State as an Alterna"
+  ],
+  "experience_years": 0,
+  "certifications": [
+    "HR GENERALIST       Summary     Dedicated and focused Administrative Assistant who excels at prioritizing, completing multiple tasks simultaneously and following through to achieve project goals. Seek"
+  ]
+}
+
+[Job Requirements]
+{
+  "required_skills": [
+    "Python",
+    "Management",
+    "Operations",
+    "Leadership"
+  ],
+  "min_experience": 5,
+  "required_education": [
+    "Bachelor",
+    "Master",
+    "Degree"
+  ]
+}
+
+[Final Match Score]: 15.0%

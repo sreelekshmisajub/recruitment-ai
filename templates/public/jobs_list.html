@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Browse Jobs | IntelliRecruit AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/candidate_premium.css' %}">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    .marketplace-hero {
+        padding: 5rem 0 3rem;
+        background: radial-gradient(circle at 50% 50%, rgba(14, 165, 233, 0.08) 0%, transparent 70%);
+        text-align: center;
+    }
+    .filter-vault {
+        background: white;
+        border-radius: 24px;
+        padding: 2rem;
+        border: 1px solid var(--candidate-border);
+        position: sticky;
+        top: 2rem;
+    }
+    .job-listing-card {
+        background: white;
+        border-radius: 24px;
+        border: 1px solid var(--candidate-border);
+        padding: 2rem;
+        margin-bottom: 2rem;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    .job-listing-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--candidate-primary);
+        box-shadow: var(--candidate-shadow-lg);
+    }
+    .skill-badge-premium {
+        background: #f1f5f9;
+        color: #475569;
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        border: 1px solid #e2e8f0;
+        white-space: normal;
+        text-align: left;
+        display: inline-block;
+        max-width: 100%;
+        line-height: 1.4;
+    }
+    .match-tag-premium {
+        background: #f0f9ff;
+        color: #0ea5e9;
+        font-weight: 800;
+        padding: 0.6rem 1.25rem;
+        border-radius: 14px;
+        font-size: 0.8rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        border: 1px solid #e0f2fe;
+    }
+    .job-title-link {
+        color: var(--candidate-text);
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+    .job-title-link:hover {
+        color: var(--candidate-primary);
+    }
+    .btn-view-details {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        letter-spacing: 0.01em;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="marketplace-hero fade-in-up">
+    <div class="container">
+        <h1 class="fw-800 text-dark mb-2">Browse Jobs</h1>
+        <p class="text-muted small">View active jobs and see how well they match your profile.</p>
+    </div>
+</section>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <aside class="col-lg-3 fade-in-up">
+            <div class="filter-vault shadow-sm">
+                <h6 class="fw-800 text-dark mb-4 d-flex align-items-center gap-2">
+                    <i class="fas fa-sliders-h text-primary"></i> Filters
+                </h6>
+                <form method="GET" action="/jobs/">
+                    <div class="mb-4">
+                        <label class="extra-small fw-800 text-muted text-uppercase mb-2">Keyword</label>
+                        <input type="text" name="q" class="form-control rounded-pill border-light bg-light p-2 px-3 small" value="{{ selected_query|default:'' }}" placeholder="Engineer, UI, Analyst...">
+                    </div>
+                    <div class="mb-4">
+                        <label class="extra-small fw-800 text-muted text-uppercase mb-2">Location</label>
+                        <input type="text" name="location" class="form-control rounded-pill border-light bg-light p-2 px-3 small" value="{{ selected_location|default:'' }}" placeholder="City or Remote">
+                    </div>
+                    <div class="mb-4">
+                        <label class="extra-small fw-800 text-muted text-uppercase mb-2">Experience</label>
+                        <select name="experience" class="form-select rounded-pill border-light bg-light p-2 px-3 small">
+                            <option value="">All Tiers</option>
+                            <option value="entry" {% if selected_experience == 'entry' %}selected{% endif %}>Entry (0-1y)</option>
+                            <option value="mid" {% if selected_experience == 'mid' %}selected{% endif %}>Professional (2-5y)</option>
+                            <option value="senior" {% if selected_experience == 'senior' %}selected{% endif %}>Senior (6y+)</option>
+                        </select>
+                    </div>
+                    
+                    {% if sidebar_skills %}
+                    <div class="mb-4">
+                        <label class="extra-small fw-800 text-muted text-uppercase mb-2">Skills</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for skill in sidebar_skills %}
+                            <button type="submit" name="skill" value="{{ skill }}" class="badge rounded-pill border-0 {% if selected_skill|lower == skill|lower %}bg-primary text-white{% else %}bg-light text-muted{% endif %} px-3 py-2 small fw-bold">
+                                {{ skill }}
+                            </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-grid gap-2 pt-3">
+                        <button type="submit" class="btn btn-primary rounded-pill fw-800 py-2 shadow-sm">Search</button>
+                        <a href="/jobs/" class="btn btn-light rounded-pill fw-bold text-muted small py-2">Clear Filters</a>
+                    </div>
+                </form>
+            </div>
+        </aside>
+
+        <main class="col-lg-9">
+            <div class="d-flex align-items-center justify-content-between mb-4 px-2 fade-in-up">
+                <div class="extra-small fw-800 text-muted text-uppercase" style="letter-spacing: 0.1rem;">
+                    {% if user.is_authenticated and user.role == 'candidate' and resume_score_ready %}
+                    <i class="fas fa-sparkles text-primary me-2"></i>Ranked by Job Suitability Score
+                    {% else %}
+                    <i class="fas fa-briefcase text-primary me-2"></i>{{ jobs|length }} Active Jobs
+                    {% endif %}
+                </div>
+                <div class="badge bg-white shadow-sm border text-dark px-3 py-2 rounded-pill fw-800 small">{{ jobs|length }} Results</div>
+            </div>
+
+            {% if user.is_authenticated and user.role == 'candidate' and resume_score_message %}
+            <div class="glass-card mb-4 p-4 border-start border-4 border-primary d-flex align-items-center fade-in-up" style="animation-delay: 0.1s; background: white;">
+                <div class="icon-box p-3 bg-primary-subtle text-primary rounded-circle me-4" style="background: rgba(14, 165, 233, 0.1);">
+                    <i class="fas fa-file-alt fa-lg"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <h6 class="fw-800 text-dark mb-1">Resume-based ranking unavailable</h6>
+                    <p class="extra-small text-muted mb-0">{{ resume_score_message }}</p>
+                </div>
+                <div class="ms-4">
+                    <a href="/candidate/profile/" class="btn btn-primary btn-sm rounded-pill px-4 fw-800">Upload Resume</a>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="fade-in-up" style="animation-delay: 0.2s;">
+                {% for job in jobs %}
+                <div class="job-listing-card shadow-sm">
+                    <div class="row g-4">
+                        <div class="col-md-9" style="min-width: 0;">
+                            <div class="d-flex flex-column h-100">
+                                <div class="mb-3">
+                                    <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+                                        <h4 class="fw-800 mb-0">
+                                            <a href="/jobs/{{ job.id }}/" class="job-title-link">{{ job.title }}</a>
+                                        </h4>
+                                        {% if user.is_authenticated and user.role == 'candidate' and job.has_applied %}
+                                        <span class="badge-premium badge-success-premium" style="font-size: 0.6rem;"><i class="fas fa-check-circle me-1"></i>Already Applied</span>
+                                        {% endif %}
+                                        {% if user.is_authenticated and user.role == 'candidate' and not job.can_apply_by_score and not job.has_applied %}
+                                        <span class="badge-premium badge-danger-premium" style="font-size: 0.6rem;"><i class="fas fa-lock me-1"></i>Match Threshold Needed</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="text-primary fw-800 small">
+                                        <span class="bg-primary-subtle px-3 py-1 rounded-pill" style="background: rgba(14, 165, 233, 0.08);">
+                                            <i class="fas fa-building me-2 opacity-50"></i>{{ job.company_name|default:job.recruiter.username }}
+                                        </span>
+                                    </div>
+                                </div>
+    
+                                {% if user.is_authenticated and user.role == 'candidate' and job.suitability_preview is not None %}
+                                <div class="match-tag-premium mb-4 {% if job.suitability_preview >= 75 %}score-high{% elif job.suitability_preview >= 50 %}score-mid{% else %}score-low{% endif %}">
+                                    <i class="fas fa-brain"></i>
+                                    <span>{{ job.suitability_preview|floatformat:0 }}% Suitability Score</span>
+                                </div>
+                                {% endif %}
+    
+                                <div class="d-flex flex-wrap gap-2 mb-4">
+                                    {% for skill in job.required_skills|slice:":5" %}
+                                    <span class="skill-badge-premium">{{ skill }}</span>
+                                    {% endfor %}
+                                </div>
+    
+                                <div class="mt-auto d-flex flex-wrap align-items-center gap-4 text-muted extra-small fw-600">
+                                    <span class="d-flex align-items-center"><i class="fas fa-map-marker-alt me-2 text-primary opacity-75"></i> {{ job.location|default:"Remote" }}</span>
+                                    <span class="d-flex align-items-center"><i class="fas fa-briefcase me-2 text-primary opacity-75"></i> {{ job.employment_type|default:"Full-Time" }}</span>
+                                    <span class="d-flex align-items-center"><i class="far fa-clock me-2 text-primary opacity-75"></i> {{ job.created_at|timesince }} ago</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 d-flex flex-column justify-content-center border-start ps-md-4 text-center text-md-start">
+                            <a href="/jobs/{{ job.id }}/" class="btn btn-primary rounded-pill fw-800 mb-3 btn-view-details shadow-sm">View Details</a>
+                            {% if user.is_authenticated and user.role == 'candidate' and job.has_applied %}
+                            <a href="{% url 'candidate-application-status' job.application_id %}" class="btn btn-outline-success rounded-pill fw-800 btn-view-details shadow-sm">Track Progress</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="glass-card p-5 text-center bg-white border-dashed">
+                    <div class="opacity-10 mb-4"><i class="fas fa-search-minus fa-5x"></i></div>
+                    <h5 class="fw-800 text-dark">No jobs found</h5>
+                    <p class="text-muted small">Adjust the filters and try again.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+<div class='feedback-tile p-3 shadow-sm border'>
+    <div class='d-flex justify-content-between align-items-start'>
+        <div class='d-flex gap-3 align-items-start'>
+            <div class='bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center' style='width: 40px; height: 40px; min-width: 40px;'>
+                <i class='fas fa-comment-dots'></i>
+            </div>
+            <div>
+                <h6 class='fw-bold mb-1 text-dark'>{{ feedback.subject }}</h6>
+                <p class='text-muted small mb-2'><i class='fas fa-user-circle me-1 opacity-50'></i>{{ feedback.user.username }} ({{ feedback.user.role|title }}) | <i class='far fa-calendar-alt me-1 opacity-50'></i>{{ feedback.created_at|date:'M d, Y' }}</p>
+                {% if feedback.rating %}
+                <p class='small mb-2' style='color: #f59e0b;'>
+                    {% for _ in '12345' %}
+                        {% if forloop.counter <= feedback.rating %}&#9733;{% else %}&#9734;{% endif %}
+                    {% endfor %}
+                </p>
+                {% endif %}
+                <p class='mb-2 small text-dark opacity-75'>{{ feedback.message|truncatechars:180 }}</p>
+            </div>
+        </div>
+        <div class='text-end'>
+            <div class='mb-3'>
+                {% if feedback.is_resolved %}
+                <span class='status-badge status-resolved'>Resolved</span>
+                {% else %}
+                <span class='status-badge status-pending'>Pending</span>
+                {% endif %}
+            </div>
+            <a href='/admin-panel/feedback/{{ feedback.pk }}/' class='btn btn-dark btn-sm rounded-pill px-4 shadow-sm fw-bold'>Review & Respond</a>
+        </div>
+    </div>
+</div>

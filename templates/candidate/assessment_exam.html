@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% block title %}{{ assessment.title }} | Assessment Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --recruit-primary: #6366f1;
+        --recruit-bg: #f8fafc;
+        --recruit-border: #e2e8f0;
+        --q-current: #6366f1;
+        --q-answered: #10b981;
+        --q-flagged: #f59e0b;
+        --q-not-visited: #f1f5f9;
+    }
+    
+    body { background: #f1f5f9; font-family: 'Plus Jakarta Sans', sans-serif; height: 100vh; overflow: hidden; }
+    .exam-header { background: white; border-bottom: 2px solid var(--recruit-border); padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; }
+    
+    .exam-container { display: flex; height: calc(100vh - 75px); }
+    
+    .question-side { flex: 1; padding: 40px; overflow-y: auto; background: #fafafa; }
+    
+    .palette-side { width: 350px; background: white; border-left: 1px solid var(--recruit-border); padding: 24px; display: flex; flex-direction: column; }
+    
+    .timer-badge { background: #fee2e2; color: #ef4444; font-weight: 700; padding: 8px 20px; border-radius: 12px; font-size: 1.1rem; }
+    
+    .question-card { background: white; border-radius: 20px; padding: 40px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #eee; margin-bottom: 30px; }
+    
+    .option-btn {
+        display: block; width: 100%; text-align: left; padding: 16px 24px; margin-bottom: 12px;
+        border: 2px solid var(--recruit-border); border-radius: 15px; background: white;
+        transition: all 0.2s; font-weight: 500; position: relative;
+    }
+    
+    .option-btn:hover { border-color: var(--recruit-primary); background: #f5f3ff; }
+    
+    .option-btn.selected { border-color: var(--recruit-primary); background: #eef2ff; }
+    .option-btn.selected::after {
+        content: '\f058'; font-family: 'Font Awesome 5 Free'; font-weight: 900;
+        position: absolute; right: 20px; top: 16px; color: var(--recruit-primary);
+    }
+    
+    .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 30px; }
+    
+    .palette-item {
+        width: 100%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+        border-radius: 10px; border: 1px solid var(--recruit-border); font-weight: 700;
+        cursor: pointer; font-size: 0.9rem; transition: all 0.2s;
+    }
+    
+    .palette-item.current { border-color: var(--q-current); background: #e0e7ff; color: var(--q-current); }
+    .palette-item.answered { background: var(--q-answered); color: white; border-color: var(--q-answered); }
+    .palette-item.flagged { background: var(--q-flagged); color: white; border-color: var(--q-flagged); }
+    
+    .legend-item { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; margin-bottom: 8px; font-weight: 600; color: #64748b; }
+    .legend-box { width: 16px; height: 16px; border-radius: 4px; }
+    
+    .nav-btn {
+        border-radius: 15px; padding: 12px 30px; font-weight: 700; border: none; transition: all 0.2s;
+    }
+    .btn-prev { background: #e2e8f0; color: #1e293b; }
+    .btn-next { background: var(--recruit-primary); color: white; }
+    .btn-flag { background: #fff7ed; color: #ea580c; border: 1px solid #ffedd5; }
+    
+    .submit-exam-btn { background: #1e293b; color: white; width: 100%; border-radius: 12px; padding: 15px; font-weight: 800; border: none; margin-top: auto; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="exam-header">
+    <div class="d-flex align-items-center gap-3">
+        <h4 class="fw-800 m-0">RecruitAI — Assessment Portal</h4>
+        <span class="badge bg-indigo-soft text-primary rounded-pill px-3">{{ assessment.get_category_display }} Round</span>
+    </div>
+    <div class="timer-badge" id="timerBadge">
+        <i class="far fa-clock me-2"></i><span id="timerDisplay">26:38</span>
+    </div>
+</div>
+
+<div class="exam-container">
+    <div class="question-side">
+        <div id="examInterface">
+            <!-- Questions dynamically rendered here by JS -->
+        </div>
+        
+        <div class="d-flex justify-content-between mt-5">
+            <button class="nav-btn btn-prev" id="prevBtn"><i class="fas fa-arrow-left me-2"></i>Previous</button>
+            <button class="nav-btn btn-flag" id="flagBtn"><i class="fas fa-flag me-2"></i>Flag for review</button>
+            <button class="nav-btn btn-next" id="nextBtn">Next<i class="fas fa-arrow-right ms-2"></i></button>
+        </div>
+    </div>
+    
+    <div class="palette-side">
+        <h6 class="fw-800 text-muted small text-uppercase mb-3" style="letter-spacing: 0.1em;">Question Palette</h6>
+        <div class="palette-grid" id="paletteGrid">
+            <!-- Palette items here -->
+        </div>
+        
+        <div class="mb-5">
+            <div class="legend-item"><div class="legend-box" style="background: var(--q-answered);"></div> Answered</div>
+            <div class="legend-item"><div class="legend-box" style="background: var(--q-current);"></div> Current</div>
+            <div class="legend-item"><div class="legend-box" style="background: var(--q-flagged);"></div> Flagged</div>
+            <div class="legend-item"><div class="legend-box" style="background: var(--q-not-visited);"></div> Not visited</div>
+        </div>
+        
+        <div class="stats-panel bg-light rounded-4 p-4 border mb-4">
+            <div class="d-flex justify-content-between mb-2">
+                <span class="small fw-600 text-muted">Answered</span>
+                <span class="small fw-800 text-success" id="statAnswered">0</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+                <span class="small fw-600 text-muted">Flagged</span>
+                <span class="small fw-800 text-warning" id="statFlagged">0</span>
+            </div>
+            <div class="d-flex justify-content-between">
+                <span class="small fw-600 text-muted">Pending</span>
+                <span class="small fw-800 text-dark" id="statPending">{{ questions.count }}</span>
+            </div>
+        </div>
+        
+        <button class="submit-exam-btn" id="submitExamBtn">Submit Exam</button>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="submitConfirmModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center py-5 border-0 shadow-lg rounded-5">
+            <div class="modal-body px-5">
+                <div class="text-warning mb-4"><i class="fas fa-exclamation-triangle fa-4x"></i></div>
+                <h4 class="fw-800 mb-3">Are you sure?</h4>
+                <p class="text-muted small">You still have time left. Do you want to submit your final answers now? This action cannot be undone.</p>
+                <div class="d-flex gap-3 justify-content-center mt-4">
+                    <button class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Go back</button>
+                    <button class="btn btn-dark rounded-pill px-5" id="confirmSubmitBtn">Submit Final</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {% for q in questions %}
+        {
+            id: {{ q.id }},
+            text: "{{ q.text|escapejs }}",
+            options: { 'A': "{{ q.option_a|escapejs }}", 'B': "{{ q.option_b|escapejs }}", 'C': "{{ q.option_c|escapejs }}", 'D': "{{ q.option_d|escapejs }}" }
+        },
+        {% endfor %}
+    ];
+    
+    let currentIndex = 0;
+    const userAnswers = {}; // question_id -> option
+    const flaggedQuestions = new Set();
+    const startTime = new Date().getTime();
+    let totalSeconds = {{ assessment.duration_minutes }} * 60;
+    
+    const updateHeader = () => {
+        const questionNumber = currentIndex + 1;
+        document.getElementById('examInterface').innerHTML = `
+            <p class="small text-muted fw-bold mb-3">Question ${questionNumber} of ${questions.length} <span class="float-end">Marks: 1 each</span></p>
+            <div class="progress mb-4" style="height: 6px;">
+                <div class="progress-bar" style="width: ${(questionNumber/questions.length)*100}%"></div>
+            </div>
+            
+            <div class="question-card">
+                <span class="badge bg-indigo-soft text-primary rounded-pill mb-3 px-3">{{ assessment.get_category_display }}</span>
+                <h4 class="fw-700 lh-base mb-5">${questions[currentIndex].text}</h4>
+                
+                <div class="options-container">
+                    <button class="option-btn ${userAnswers[questions[currentIndex].id] === 'A' ? 'selected' : ''}" data-option="A">A. ${questions[currentIndex].options.A}</button>
+                    <button class="option-btn ${userAnswers[questions[currentIndex].id] === 'B' ? 'selected' : ''}" data-option="B">B. ${questions[currentIndex].options.B}</button>
+                    <button class="option-btn ${userAnswers[questions[currentIndex].id] === 'C' ? 'selected' : ''}" data-option="C">C. ${questions[currentIndex].options.C}</button>
+                    <button class="option-btn ${userAnswers[questions[currentIndex].id] === 'D' ? 'selected' : ''}" data-option="D">D. ${questions[currentIndex].options.D}</button>
+                </div>
+            </div>
+        `;
+        
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            btn.onclick = () => {
+                const opt = btn.dataset.option;
+                userAnswers[questions[currentIndex].id] = opt;
+                updateHeader();
+                renderPalette();
+                updateStats();
+            };
+        });
+    };
+    
+    const renderPalette = () => {
+        const grid = document.getElementById('paletteGrid');
+        grid.innerHTML = '';
+        questions.forEach((q, idx) => {
+            let className = 'palette-item';
+            if(idx === currentIndex) className += ' current';
+            else if(flaggedQuestions.has(q.id)) className += ' flagged';
+            else if(userAnswers[q.id]) className += ' answered';
+            
+            grid.innerHTML += `<div class="${className}" onclick="jumpTo(${idx})">${idx + 1}</div>`;
+        });
+    };
+    
+    const jumpTo = (idx) => { currentIndex = idx; updateHeader(); renderPalette(); };
+    
+    const updateStats = () => {
+        const answered = Object.keys(userAnswers).length;
+        document.getElementById('statAnswered').innerText = answered;
+        document.getElementById('statFlagged').innerText = flaggedQuestions.size;
+        document.getElementById('statPending').innerText = questions.length - answered;
+    };
+    
+    document.getElementById('nextBtn').onclick = () => {
+        if(currentIndex < questions.length - 1) { currentIndex++; updateHeader(); renderPalette(); }
+    };
+    
+    document.getElementById('prevBtn').onclick = () => {
+        if(currentIndex > 0) { currentIndex--; updateHeader(); renderPalette(); }
+    };
+    
+    document.getElementById('flagBtn').onclick = () => {
+        const qid = questions[currentIndex].id;
+        if(flaggedQuestions.has(qid)) flaggedQuestions.delete(qid);
+        else flaggedQuestions.add(qid);
+        renderPalette();
+        updateStats();
+    };
+
+    // Timer
+    const timerInterval = setInterval(() => {
+        totalSeconds--;
+        if(totalSeconds <= 0) {
+            clearInterval(timerInterval);
+            autoSubmit();
+        }
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = totalSeconds % 60;
+        document.getElementById('timerDisplay').innerText = `${mins}:${secs.toString().padStart(2, '0')}`;
+        if(totalSeconds < 300) { document.getElementById('timerBadge').style.background = '#f87171'; document.getElementById('timerBadge').style.color = '#fff'; }
+    }, 1000);
+
+    const submitExam = async () => {
+        const responses = Object.keys(userAnswers).map(qid => ({
+            question_id: qid,
+            option: userAnswers[qid]
+        }));
+        
+        try {
+            const resp = await fetch('{% url "assessment-submit-ajax" assessment.id %}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                body: JSON.stringify({ responses: responses })
+            });
+            const data = await resp.json();
+            if(data.status === 'success') {
+                window.location.href = "{% url 'candidate-assessments-dashboard' %}";
+            }
+        } catch(e) { alert('Submission failed'); }
+    };
+
+    const autoSubmit = () => { alert('Time up! Auto-submitting...'); submitExam(); };
+
+    document.getElementById('submitExamBtn').onclick = () => {
+        const modal = new bootstrap.Modal(document.getElementById('submitConfirmModal'));
+        modal.show();
+    };
+
+    document.getElementById('confirmSubmitBtn').onclick = () => submitExam();
+
+    // Initial load
+    updateHeader();
+    renderPalette();
+    updateStats();
+</script>
+{% endblock %}

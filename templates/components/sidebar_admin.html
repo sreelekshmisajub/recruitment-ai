@@ -1,0 +1,52 @@
+<div class="sidebar">
+    <div class="px-3 mb-5 mt-4">
+        <div class="d-flex align-items-center gap-3 p-3 rounded-4" style="background: rgba(14, 165, 233, 0.03); border: 1px solid rgba(14, 165, 233, 0.05);">
+            <div class="bg-primary rounded-circle text-white d-flex align-items-center justify-content-center shadow-lg"
+                 style="width: 48px; height: 48px; font-weight: 800; background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="overflow-hidden">
+                <h6 class="mb-0 fw-800 text-dark text-truncate">Master Admin</h6>
+                <p class="tiny text-muted fw-700 text-uppercase mb-0" style="letter-spacing: 0.05em;">System Control</p>
+            </div>
+        </div>
+    </div>
+
+    <nav>
+        <a href="/admin-panel/" class="sidebar-link {% if request.path == '/admin-panel/' %}active{% endif %}">
+            <i class="fas fa-columns me-3"></i>Dashboard
+        </a>
+        <a href="/admin-panel/manage-candidates/"
+            class="sidebar-link {% if request.path == '/admin-panel/manage-candidates/' %}active{% endif %}">
+            <i class="fas fa-user-graduate me-3"></i>Manage Candidates
+        </a>
+        <a href="/admin-panel/manage-recruiters/"
+            class="sidebar-link {% if request.path == '/admin-panel/manage-recruiters/' %}active{% endif %}">
+            <i class="fas fa-user-tie me-3"></i>Manage Recruiters
+        </a>
+        <a href="/admin-panel/manage-jobs/"
+            class="sidebar-link {% if request.path == '/admin-panel/manage-jobs/' %}active{% endif %}">
+            <i class="fas fa-briefcase me-3"></i>Manage Jobs
+        </a>
+        <a href="/admin-panel/analytics/"
+            class="sidebar-link {% if request.path == '/admin-panel/analytics/' %}active{% endif %}">
+            <i class="fas fa-chart-pie me-3"></i>System Analytics
+        </a>
+        <a href="/admin-panel/notifications/"
+            class="sidebar-link {% if request.path == '/admin-panel/notifications/' %}active{% endif %}">
+            <i class="fas fa-bell me-3"></i>Notifications
+        </a>
+        <a href="/admin-panel/feedback/"
+            class="sidebar-link {% if '/admin-panel/feedback/' in request.path %}active{% endif %}">
+            <i class="fas fa-comment-dots me-3"></i>Manage Feedback
+        </a>
+        <a href="/admin-panel/settings/"
+            class="sidebar-link {% if request.path == '/admin-panel/settings/' %}active{% endif %}">
+            <i class="fas fa-cog me-3"></i>Settings
+        </a>
+        <hr class="mx-4 my-2">
+        <a href="/logout/" class="sidebar-link text-danger">
+            <i class="fas fa-sign-out-alt me-3"></i>Logout
+        </a>
+    </nav>
+</div>

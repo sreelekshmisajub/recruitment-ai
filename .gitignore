@@ -1,0 +1,15 @@
+# Virtual environment
+.venv/
+
+# Large datasets
+datasets/*.csv
+
+# Python cache
+__pycache__/
+*.pyc
+
+
+.venv/
+datasets/*.csv
+__pycache__/
+*.pyc

@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Candidate Dashboard | IntelliRecruit AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/candidate_premium.css' %}">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="row g-0 h-100">
+    <div class="col-md-3 d-none d-md-block h-100">
+        {% include "components/sidebar_candidate.html" %}
+    </div>
+
+    <div class="col-md-9 p-lg-5 p-4">
+        <div class="dash-welcome fade-in-up">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <p class="small fw-bold text-uppercase mb-1" style="letter-spacing: 0.1em; color: rgba(255,255,255,0.7);">Candidate Dashboard</p>
+                    <h2 class="fw-800 mb-2">Welcome, {{ user.username|title }}</h2>
+                    <p class="mb-0 opacity-75">Track your applications, assessments, and notifications from one place.</p>
+                </div>
+                <div class="col-md-4 text-md-end mt-4 mt-md-0">
+                    <a href="/jobs/" class="btn-premium-candidate shadow-lg">
+                        <i class="fas fa-search me-2"></i> Browse Jobs
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5 fade-in-up">
+            <div class="col-md-3">
+                <div class="glass-card stat-widget">
+                    <div class="icon-box bg-white text-primary border"><i class="fas fa-paper-plane"></i></div>
+                    <div class="extra-small text-muted fw-bold text-uppercase mb-1" style="font-size: 0.6rem;">Applied Jobs</div>
+                    <div class="h3 fw-800 mb-0 text-dark">{{ applied_count|default:0 }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="glass-card stat-widget">
+                    <div class="icon-box bg-emerald-soft text-success border border-success-subtle" style="background: #ecfdf5;"><i class="fas fa-check-circle"></i></div>
+                    <div class="extra-small text-muted fw-bold text-uppercase mb-1" style="font-size: 0.6rem;">Accepted</div>
+                    <div class="h3 fw-800 mb-0 text-success">{{ accepted_count|default:0 }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="glass-card stat-widget">
+                    <div class="icon-box bg-warning-soft text-warning border border-warning-subtle" style="background: #fffbeb;"><i class="fas fa-sync"></i></div>
+                    <div class="extra-small text-muted fw-bold text-uppercase mb-1" style="font-size: 0.6rem;">In Process</div>
+                    <div class="h3 fw-800 mb-0 text-warning">{{ in_process_count|default:0 }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="glass-card stat-widget">
+                    <div class="icon-box bg-blue-soft text-primary border border-blue-subtle" style="background: #eff6ff;"><i class="fas fa-bell"></i></div>
+                    <div class="extra-small text-muted fw-bold text-uppercase mb-1" style="font-size: 0.6rem;">Unread Notifications</div>
+                    <div class="h3 fw-800 mb-0 text-primary">{{ unread_notifications_count|default:0 }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8 animate-up">
+                <div class="glass-card p-4 h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-4 px-2">
+                        <h5 class="fw-800 text-dark mb-0">Recent Applications</h5>
+                        <a href="/candidate/applications/" class="small text-primary fw-bold text-decoration-none">View All <i class="fas fa-chevron-right ms-1"></i></a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table premium-table align-middle mb-0">
+                            <thead>
+                                <tr class="extra-small text-muted">
+                                    <th class="ps-4">Role</th>
+                                    <th>Status</th>
+                                    <th class="text-center">Match Score</th>
+                                    <th class="text-end pe-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in applications %}
+                                <tr class="fade-in-up">
+                                    <td class="ps-4">
+                                        <div class="fw-800 text-dark mb-1">{{ app.job.title }}</div>
+                                        <div class="extra-small text-muted fw-500"><i class="fas fa-building me-1 opacity-50"></i>{{ app.job.company_name|default:app.job.recruiter.username }}</div>
+                                    </td>
+                                    <td>
+                                        {% if app.status == 'Rejected' %}
+                                        <span class="badge badge-premium badge-danger-premium" data-bs-toggle="modal" data-bs-target="#rejectedModal{{ app.id }}" style="cursor: pointer;">Rejected <i class="fas fa-info-circle ms-1"></i></span>
+                                        {% elif app.status == 'Accepted' %}
+                                        <span class="badge badge-premium badge-success-premium" data-bs-toggle="modal" data-bs-target="#acceptedModal{{ app.id }}" style="cursor: pointer;">Accepted <i class="fas fa-check-circle ms-1"></i></span>
+                                        {% else %}
+                                        <span class="badge badge-premium badge-primary-premium">In Process</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="d-flex justify-content-center">
+                                            <div class="match-score {% if app.suitability_score >= 75 %}score-high{% elif app.suitability_score >= 50 %}score-mid{% else %}score-low{% endif %} shadow-sm">
+                                                {{ app.suitability_score|floatformat:0 }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-flex gap-2 justify-content-end">
+                                            <a href="{% url 'candidate-application-status' app.id %}" class="btn btn-light btn-sm rounded-circle shadow-sm" title="Track status"><i class="fas fa-route text-success"></i></a>
+                                            <a href="/jobs/{{ app.job.id }}/" class="btn btn-light btn-sm rounded-circle shadow-sm" title="View job"><i class="fas fa-eye text-primary"></i></a>
+                                            {% if app.status == 'Accepted' %}
+                                            <a href="/candidate/assessments/" class="btn btn-primary btn-sm rounded-circle shadow-sm" title="Open assessments"><i class="fas fa-laptop-code"></i></a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-5">
+                                        <div class="opacity-25 mb-3"><i class="fas fa-briefcase fa-4x"></i></div>
+                                        <h6 class="fw-bold text-muted">No applications yet.</h6>
+                                        <p class="extra-small text-muted mb-4">Apply for jobs to start tracking your progress here.</p>
+                                        <a href="/jobs/" class="btn btn-outline-primary btn-sm rounded-pill px-5">Browse Jobs</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="glass-card mb-4" style="background: white;">
+                    <div class="px-4 py-4 border-bottom d-flex align-items-center justify-content-between">
+                        <h6 class="fw-800 text-dark mb-0">Recent Notifications</h6>
+                        <span class="badge border bg-light text-muted extra-small">Unread</span>
+                    </div>
+                    <div class="p-3">
+                        {% for notification in recent_notifications %}
+                        <div class="p-3 mb-2 rounded-4 border-start border-4 border-primary transition-all {% if not notification.is_read %}bg-blue-soft{% else %}bg-white{% endif %} shadow-sm"
+                             style="cursor: pointer;" onclick="markAsRead({{ notification.id }})">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <div class="fw-bold small text-dark">{{ notification.title }}</div>
+                                <div class="text-muted tiny">{{ notification.created_at|timesince }} ago</div>
+                            </div>
+                            <div class="text-muted extra-small line-clamp-2">{{ notification.message }}</div>
+                        </div>
+                        {% empty %}
+                        <div class="text-center py-5">
+                            <div class="opacity-10 mb-3"><i class="fas fa-bell-slash fa-3x"></i></div>
+                            <p class="extra-small text-muted">No unread notifications.</p>
+                        </div>
+                        {% endfor %}
+
+                        {% if recent_notifications %}
+                        <div class="d-grid mt-4">
+                            <a href="/candidate/notifications/" class="btn btn-light btn-sm rounded-pill py-2 fw-bold text-muted border">View All Notifications</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="glass-card p-4 text-white" style="background: linear-gradient(135deg, #475569 0%, #1e293b 100%);">
+                    <h6 class="fw-bold mb-2">Profile Completion</h6>
+                    <p class="extra-small mb-4 opacity-75">{{ resume_summary_title }}. {{ resume_summary_detail }}</p>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="h3 fw-800 mb-0 text-white">{{ profile_completion|default:0 }}%</div>
+                        <div class="flex-grow-1">
+                            <div class="progress" style="height: 4px; border-radius: 10px; background: rgba(255,255,255,0.1);">
+                                <div class="progress-bar bg-info" style="width: {{ profile_completion|default:0 }}%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="/candidate/profile/" class="btn btn-light btn-sm rounded-pill w-100 mt-4 fw-bold text-dark">Update Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Application Response Modals -->
+{% for app in applications %}
+    {% if app.status == 'Rejected' %}
+    <div class="modal fade" id="rejectedModal{{ app.id }}" tabindex="-1" aria-hidden="true" style="z-index: 9999;">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-card border-0" style="background: white; border-radius: 24px;">
+                <div class="modal-header border-0 pb-0 pt-4 px-4">
+                    <h5 class="fw-800 text-dark">Rejected Application</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="small text-muted mb-4">The application for <strong>{{ app.job.title }}</strong> was rejected for the following reason(s):</p>
+                    <div class="p-3 bg-danger-subtle rounded-4 mb-4" style="background: rgba(239, 68, 68, 0.05);">
+                        <ul class="list-unstyled mb-0 d-grid gap-3">
+                            {% for reason in app.rejection_reasons %}
+                            <li class="small text-danger d-flex gap-2 align-items-start fw-600">
+                                <i class="fas fa-exclamation-circle mt-1"></i>
+                                <span>{{ reason }}</span>
+                            </li>
+                            {% empty %}
+                            <li class="extra-small text-muted">This application did not meet the required job criteria.</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <p class="extra-small text-muted italic">Tip: Recruiters often look for specific keywords or certain years of experience. Consider updating your resume to better reflect these criteria.</p>
+                </div>
+                <div class="modal-footer border-0 pb-4 px-4 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4 fw-800" data-bs-dismiss="modal">Close</button>
+                    <a href="/jobs/" class="btn btn-primary rounded-pill px-4 fw-800">Browse Other Jobs</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% elif app.status == 'Accepted' %}
+    <div class="modal fade" id="acceptedModal{{ app.id }}" tabindex="-1" aria-hidden="true" style="z-index: 9999;">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-card border-0" style="background: white; border-radius: 24px;">
+                <div class="modal-header border-0 pb-0 pt-4 px-4">
+                    <h5 class="fw-800 text-dark">Application Accepted</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <div class="mb-4 text-success"><i class="fas fa-check-circle fa-4x mb-3"></i></div>
+                    <h4 class="fw-800 mb-2">Congratulations!</h4>
+                    <p class="small text-muted mb-4">Your application for <strong>{{ app.job.title }}</strong> passed the initial screening stage.</p>
+                    <div class="alert alert-info py-2 extra-small rounded-pill">Next Step: Complete your assigned assessments</div>
+                </div>
+                <div class="modal-footer border-0 pb-4 px-4 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4 fw-800" data-bs-dismiss="modal">Close</button>
+                    <a href="/candidate/assessments/" class="btn btn-primary rounded-pill px-4 fw-800">Go to Assessments</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+{% endfor %}
+
+<script>
+    async function markAsRead(id) {
+        try {
+            await apiRequest(`/notifications/${id}/`, {
+                method: 'PATCH',
+                body: { is_read: true }
+            });
+            location.reload();
+        } catch (error) {
+            console.error('Notification update failed:', error);
+        }
+    }
+</script>
+{% endblock %}

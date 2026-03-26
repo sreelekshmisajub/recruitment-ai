@@ -1,0 +1,12 @@
+--- Users ---
+User: admin, Role: admin, ID: 1
+User: recruiter_prime, Role: recruiter, ID: 2
+User: sree, Role: candidate, ID: 3
+User: amal, Role: candidate, ID: 4
+User: anu, Role: recruiter, ID: 5
+
+--- Jobs ---
+Job: Senior AI Engineer, Recruiter: anu, ID: 1
+
+--- Applications ---
+App ID: 1, Candidate: amal, Job: Senior AI Engineer, Recruiter: anu

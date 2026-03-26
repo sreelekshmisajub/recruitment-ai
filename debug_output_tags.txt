@@ -1,0 +1,28 @@
+Success: feedback_tags library is found!
+
+Available libraries:
+ - admin_list
+ - admin_modify
+ - admin_urls
+ - cache
+ - feedback_tags
+ - i18n
+ - l10n
+ - log
+ - rest_framework
+ - static
+ - tz
+
+Installed apps:
+ - django.contrib.admin (Label: admin)
+ - django.contrib.auth (Label: auth)
+ - django.contrib.contenttypes (Label: contenttypes)
+ - django.contrib.sessions (Label: sessions)
+ - django.contrib.messages (Label: messages)
+ - django.contrib.staticfiles (Label: staticfiles)
+ - rest_framework (Label: rest_framework)
+ - apps.users (Label: users)
+ - apps.jobs (Label: jobs)
+ - apps.assessments (Label: assessments)
+ - apps.notifications (Label: notifications)
+ - apps.messaging (Label: messaging)

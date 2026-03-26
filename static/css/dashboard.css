@@ -1,0 +1,204 @@
+/* Dashboard Unified Premium Styles */
+:root {
+    --dash-blue: #0ea5e9;
+    --dash-slate: #f1f5f9;
+    --dash-text: #1e293b;
+    --dash-muted: #64748b;
+    --glass-card: rgba(255, 255, 255, 0.8);
+    --hover-blue: #0284c7;
+    --success-bg: #dcfce7;
+    --success-text: #15803d;
+    --warning-bg: #fef9c3;
+    --warning-text: #854d0e;
+    --danger-bg: #fee2e2;
+    --danger-text: #b91c1c;
+}
+
+body {
+    background-color: #f8fafc;
+    color: var(--dash-text);
+}
+
+.sidebar {
+    background: white;
+    min-height: 100vh;
+    border-right: 1px solid #e2e8f0;
+    box-shadow: 4px 0 20px rgba(0,0,0,0.02);
+    position: sticky;
+    top: 0;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    color: var(--dash-muted);
+    text-decoration: none;
+    font-weight: 600;
+    border-radius: 12px;
+    margin: 0.25rem 0.75rem;
+    transition: all 0.2s ease;
+}
+
+.sidebar-link i {
+    width: 20px;
+}
+
+.sidebar-link:hover {
+    background: #f1f5f9;
+    color: var(--dash-blue);
+}
+
+.sidebar-link.active {
+    background: rgba(14, 165, 233, 0.1);
+    color: var(--dash-blue);
+}
+
+.stat-card {
+    background: white;
+    border-radius: 20px;
+    padding: 1.5rem;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.dash-card {
+    background: white;
+    border-radius: 24px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    overflow: hidden;
+}
+
+.table thead th {
+    background: #f8fafc;
+    border-bottom: 2px solid #f1f5f9;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    color: var(--dash-muted);
+    padding: 1rem;
+}
+
+.table tbody td {
+    padding: 1.25rem 1rem;
+    border-bottom: 1px solid #f8fafc;
+}
+
+.badge-pill {
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.notification-item {
+    transition: background 0.2s ease;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.notification-item:hover {
+    background: #f8fafc;
+}
+
+.profile-avatar {
+    width: 48px;
+    height: 48px;
+    background: var(--dash-blue);
+    color: white;
+    font-weight: 800;
+    font-size: 1.25rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.2);
+}
+
+.animate-up {
+    animation: fadeInUp 0.5s ease backwards;
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.suitability-score {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.9rem;
+}
+
+.score-high { background: #dcfce7; color: #15803d; }
+.score-mid { background: #fef9c3; color: #854d0e; }
+.score-low { background: #fee2e2; color: #b91c1c; }
+
+.action-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8f0;
+    background: white;
+    color: var(--dash-muted);
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.action-btn:hover {
+    background: #f1f5f9;
+    color: var(--dash-blue);
+    border-color: var(--dash-blue);
+}
+
+.btn-premium {
+    background: var(--dash-blue);
+    color: white !important;
+    border: none;
+    border-radius: 12px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+
+.btn-premium:hover {
+    background: var(--hover-blue);
+    transform: scale(1.02);
+}
+
+/* Responsive & Overflow Guard */
+.text-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dash-card, .stat-card {
+    min-width: 0;
+}
+
+@media (max-width: 768px) {
+    .stat-number { font-size: 2rem; }
+    .welcome-banner { padding: 2rem; }
+}

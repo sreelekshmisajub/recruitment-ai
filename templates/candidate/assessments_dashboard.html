@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}My Assessments | Candidate{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --recruit-primary: #6366f1;
+        --recruit-bg: #f8fafc;
+        --card-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    }
+    
+    .assessment-card {
+        background: white;
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: var(--card-shadow);
+        border: 1px solid #e2e8f0;
+        position: relative;
+        transition: all 0.3s;
+    }
+    
+    .assessment-card.locked {
+        filter: grayscale(1);
+        opacity: 0.8;
+    }
+    
+    .lock-overlay {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(255,255,255,0.6);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: 20px;
+        z-index: 10;
+        backdrop-filter: blur(2px);
+    }
+    
+    .btn-start {
+        background: var(--recruit-primary);
+        color: white;
+        border-radius: 30px;
+        font-weight: 700;
+        padding: 12px 30px;
+        border: none;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-start:hover {
+        background: #4f46e5;
+        transform: scale(1.05);
+        color: white;
+    }
+
+    .status-badge {
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 6px 16px;
+        border-radius: 20px;
+        text-transform: uppercase;
+    }
+    .badge-completed { background: #dcfce7; color: #15803d; }
+    .badge-pending { background: #eff6ff; color: #1d4ed8; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-0 h-100">
+    <div class="col-md-3 d-none d-md-block">
+        {% include "components/sidebar_candidate.html" %}
+    </div>
+    <div class="col-md-9 p-lg-5 p-4" style="background: var(--recruit-bg); min-height: 100vh;">
+        <h2 class="fw-800 mb-4">My Assessments</h2>
+        
+        <div class="row g-4">
+            {% for item in assessments %}
+            <div class="col-md-6 col-lg-4">
+                <div class="assessment-card h-100 d-flex flex-column {% if not item.is_unlocked %}locked{% endif %}">
+                    {% if not item.is_unlocked %}
+                    <div class="lock-overlay">
+                        <i class="fas fa-lock fa-3x mb-3 text-muted"></i>
+                        <p class="fw-bold text-muted mb-0">Locked Round</p>
+                        <small class="text-muted">Shortlist pending</small>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="badge bg-light text-primary rounded-pill px-3">{{ item.assessment.get_category_display }}</span>
+                        {% if item.is_completed %}
+                        <span class="status-badge badge-completed">Completed</span>
+                        {% else %}
+                        <span class="status-badge badge-pending">Pending</span>
+                        {% endif %}
+                    </div>
+                    
+                    <h5 class="fw-bold mb-2">{{ item.assessment.title }}</h5>
+                    <p class="small text-muted mb-4">{{ item.assessment.job.title }} @ {{ item.assessment.job.company_name }}</p>
+                    
+                    <div class="row g-2 mb-4">
+                        <div class="col-6">
+                            <div class="p-2 border rounded-3 bg-light text-center">
+                                <small class="text-muted d-block">Duration</small>
+                                <span class="fw-bold">{{ item.assessment.duration_minutes }}m</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 border rounded-3 bg-light text-center">
+                                <small class="text-muted d-block">Questions</small>
+                                <span class="fw-bold">{{ item.assessment.questions.count }} MCQs</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-auto">
+                        {% if item.is_completed %}
+                        <div class="alert {% if item.is_passed %}alert-success{% else %}alert-danger{% endif %} py-2 text-center rounded-pill mb-0">
+                            <strong>Score: {{ item.score }}%</strong>
+                            <span class="ms-2 small">({% if item.is_passed %}PASSED{% else %}FAILED{% endif %})</span>
+                        </div>
+                        {% elif item.is_unlocked %}
+                        <a href="{% url 'assessment-start' item.assessment.id %}" class="btn-start w-100 text-center">Start Assessment</a>
+                        {% else %}
+                        <div class="alert alert-warning py-2 text-center rounded-pill mb-0 small">
+                            Shortlist required for this round
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-file-invoice fa-4x text-muted mb-3"></i>
+                <h5 class="text-muted">No assessments assigned to you yet.</h5>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

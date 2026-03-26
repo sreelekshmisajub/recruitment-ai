@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load static feedback_tags %}
+
+{% block title %}Manage Feedback | Admin Console{% endblock %}
+
+{% block extra_css %}
+<link rel='stylesheet' href='/static/css/dashboard.css'>
+<style>
+    .feedback-tile {
+        transition: all 0.2s ease-in-out;
+        border: 1px solid rgba(0,0,0,0.05);
+        border-radius: 12px;
+        background: #fff;
+    }
+    .feedback-tile:hover {
+        border-color: #6366f1;
+        background: #f8fafc;
+        transform: translateX(5px);
+    }
+    .status-badge {
+        font-size: 0.65rem;
+        font-weight: 700;
+        padding: 0.25rem 0.65rem;
+        border-radius: 50px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .status-resolved { background: #dcfce7; color: #166534; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    
+    .sidebar-link {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 1.5rem;
+        color: #4b5563;
+        text-decoration: none;
+        transition: all 0.2s;
+        border-radius: 8px;
+        margin: 0.25rem 1rem;
+    }
+    .sidebar-link i { width: 20px; }
+    .sidebar-link:hover { background: #f3f4f6; color: #111827; }
+    .sidebar-link.active { background: #111827; color: #fff; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class='row g-0'>
+    <div class='col-md-3 d-none d-md-block'>
+        {% include 'components/sidebar_admin.html' %}
+    </div>
+    <div class='col-md-9 p-4'>
+        <div class='d-flex justify-content-between align-items-center mb-4'>
+            <div>
+                <h3 class='fw-bold mb-0'>User Feedback</h3>
+                <p class='text-muted small'>Manage and respond to candidate and recruiter submissions.</p>
+            </div>
+            <div class='d-flex gap-2'>
+                <span class='badge bg-white shadow-sm text-dark px-3 py-2 border'><i class='fas fa-comments me-2 text-primary'></i>Total: {{ feedbacks|length }}</span>
+            </div>
+        </div>
+
+        <div class='card border-0 shadow-sm p-4 overflow-hidden'>
+            <h5 class='fw-bold mb-4'>Recent Feedback Submissions</h5>
+
+            <div class='row g-4'>
+                {% with recruiter_feedbacks=feedbacks|feedbacks_by_role:'recruiter' %}
+                <div class='col-12 col-lg-6'>
+                    <div class='border rounded-4 shadow-sm h-100 p-4'>
+                        <div class='d-flex justify-content-between align-items-end mb-3'>
+                            <div>
+                                <h6 class='fw-bold mb-1'>Recruiter Feedback</h6>
+                                <p class='text-muted small mb-0'>Recruiter submissions ({{ recruiter_feedbacks|length }})</p>
+                            </div>
+                            <span class='badge bg-white text-dark shadow-sm px-3 py-2 border'>{{ recruiter_feedbacks|length }} total</span>
+                        </div>
+                        {% if recruiter_feedbacks %}
+                        <div class='d-grid gap-3'>
+                            {% for feedback in recruiter_feedbacks %}
+                                {% include 'components/admin_feedback_tile.html' with feedback=feedback %}
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class='text-center py-4 text-muted'>
+                            <i class='fas fa-clipboard-check fa-2x mb-2 opacity-25'></i>
+                            <p class='mb-0'>No recruiter feedback yet.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endwith %}
+
+                {% with candidate_feedbacks=feedbacks|feedbacks_by_role:'candidate' %}
+                <div class='col-12 col-lg-6'>
+                    <div class='border rounded-4 shadow-sm h-100 p-4'>
+                        <div class='d-flex justify-content-between align-items-end mb-3'>
+                            <div>
+                                <h6 class='fw-bold mb-1'>Candidate Feedback</h6>
+                                <p class='text-muted small mb-0'>Candidate submissions ({{ candidate_feedbacks|length }})</p>
+                            </div>
+                            <span class='badge bg-white text-dark shadow-sm px-3 py-2 border'>{{ candidate_feedbacks|length }} total</span>
+                        </div>
+                        {% if candidate_feedbacks %}
+                        <div class='d-grid gap-3'>
+                            {% for feedback in candidate_feedbacks %}
+                                {% include 'components/admin_feedback_tile.html' with feedback=feedback %}
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class='text-center py-4 text-muted'>
+                            <i class='fas fa-user-check fa-2x mb-2 opacity-25'></i>
+                            <p class='mb-0'>No candidate feedback yet.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endwith %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
